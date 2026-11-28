@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CodexAccountManager/CodexAccountManager.csproj" />
+    <Project Path="src/CodexTelegramNotifier/CodexTelegramNotifier.csproj" />
+    <Project Path="src/CodexTools.Cli/CodexTools.Cli.csproj" />
+    <Project Path="src/CodexTools.Desktop/CodexTools.Desktop.csproj" />
+    <Project Path="src/CodexTools.Notifications/CodexTools.Notifications.csproj" />
+    <Project Path="src/CodexUpdateManager.Core/CodexUpdateManager.Core.csproj" />
+    <Project Path="src/CodexUpdateManager/CodexUpdateManager.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CodexUpdateManager.SmokeTests/CodexUpdateManager.SmokeTests.csproj" />
+    <Project Path="tests/CodexAccountManager.SmokeTests/CodexAccountManager.SmokeTests.csproj" />
+    <Project Path="tests/CodexAccountManager.UiSmoke/CodexAccountManager.UiSmoke.csproj" />
+    <Project Path="tests/CodexTools.Notifications.SmokeTests/CodexTools.Notifications.SmokeTests.csproj" />
+  </Folder>
+</Solution>

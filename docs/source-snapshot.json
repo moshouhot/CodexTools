@@ -1,0 +1,522 @@
+[
+  {
+    "target": "src\\CodexAccountManager\\app.manifest",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\app.manifest",
+    "sha256": "AFC9B7058E430BFA2216A6372F72B0324B0E6BD4E86324E5BF4279F75CCD224B"
+  },
+  {
+    "target": "src\\CodexAccountManager\\App.xaml",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\App.xaml",
+    "sha256": "98BE2BBEB5ADF0DC59603555A8F155CA307AC06FCB361080491CDE83B502DA42"
+  },
+  {
+    "target": "src\\CodexAccountManager\\App.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\App.xaml.cs",
+    "sha256": "857F9045A62206E42F0C36F1758E47CC12D8BAAFB140B12A2FB5B794EAA30935"
+  },
+  {
+    "target": "src\\CodexAccountManager\\AssemblyInfo.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\AssemblyInfo.cs",
+    "sha256": "3FAC2AF92385F676E9A941BEFD23FE38F0A5FA6167D4A3A88F07E730C5595CA3"
+  },
+  {
+    "target": "src\\CodexAccountManager\\CodexAccountManager.csproj",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\CodexAccountManager.csproj",
+    "sha256": "CFE97352B8686AE2A767F5B8CC6133AD48F7FD20540FA8A6D3D3988F55DE4CDE"
+  },
+  {
+    "target": "src\\CodexAccountManager\\GlobalUsings.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\GlobalUsings.cs",
+    "sha256": "1722FCE7429BF6A97267A9630D97326C94EB1EB1A16667D8C9D7884AC983E398"
+  },
+  {
+    "target": "src\\CodexAccountManager\\MainWindow.xaml",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\MainWindow.xaml",
+    "sha256": "12E20ED270F0F6815F85CF796CD89DC87BEBE2D996C11905932D340CB75E9D5A"
+  },
+  {
+    "target": "src\\CodexAccountManager\\MainWindow.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\MainWindow.xaml.cs",
+    "sha256": "8CDA354D80BE1C1D47035B186E18216610FA8AE70B3D53E1A1796011FB72897E"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Assets\\codex.ico",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Assets\\codex.ico",
+    "sha256": "56B60F54C33D204EB6C0BFEA1283FC3E82C0D3966D428FE98176A2335D2FE57C"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Models\\AuthModels.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Models\\AuthModels.cs",
+    "sha256": "7F448B0C9C7A80F0340791E72F04F8702FC413FCECFDFF789D526B09977D3D31"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Models\\CacheModels.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Models\\CacheModels.cs",
+    "sha256": "08ED26B848CDB57CDDA2C84E8F5EE81373175F911E57AAAEA1501D74B2925344"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Models\\RateLimitModels.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Models\\RateLimitModels.cs",
+    "sha256": "49EC46EB14A8AE1B41E87344BC7603361111A35E27B9664406D904679EA43C55"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Models\\ResetCreditOperation.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Models\\ResetCreditOperation.cs",
+    "sha256": "53A622016C5716AD72F49F83B96E6BFAC49200E6DDEF4C11527993ABED3A7543"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Models\\ResetCreditUseModels.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Models\\ResetCreditUseModels.cs",
+    "sha256": "1E387F027AAFE7282EA0AB663B1AFA39BEC24B51388260A062AE69ACFD010350"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Models\\SettingsModels.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Models\\SettingsModels.cs",
+    "sha256": "3C83E26A482615CEC254C7B82FA50A350D5421E2A1FF718BBDD103D71D5BBA81"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Models\\UsageModels.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Models\\UsageModels.cs",
+    "sha256": "1F6939B61F63AD1419C01953820D3F6A11CA3B81BF39F76232BFE12ADE3D7AFB"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\AccountManager.AutoReset.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\AccountManager.AutoReset.cs",
+    "sha256": "A90FB85970D2A183E4629C2BCB8DECEE5C14E5653817F9A6E46B0FEEB3938ED9"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\AccountManager.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\AccountManager.cs",
+    "sha256": "AC9EC0DAB3B4EE9459B5AC47CEC4EE5D29E42D5DF3BC874138E2E581D29B4F30"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\AccountOrdering.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\AccountOrdering.cs",
+    "sha256": "0F671BD16FE0E0DB26F4D66AB994AD8F70A962692D27477E14A376A218AF7EFA"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\AccountStore.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\AccountStore.cs",
+    "sha256": "58F7FC8094F1346BCBE2A823069B226689A466E35C9538BAB9AF8ACC64AB5DAA"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\AccountTransferService.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\AccountTransferService.cs",
+    "sha256": "B87778E0F308D9B21AA0767552D7853BCEA5E1A5E8627ACEC9875A5036A9F142"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\AppPaths.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\AppPaths.cs",
+    "sha256": "E55E11BA54F2B845576DF1F58127F40A5E59CF6A5743A6F71DFED96E7258601C"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\AtomicFile.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\AtomicFile.cs",
+    "sha256": "25CD68C667DFB5AE79C8E2D6813D970821814B3D233C4427D3F106238FCC8EAB"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\AuthFileParser.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\AuthFileParser.cs",
+    "sha256": "63FFACB57290D54D2313E0898C07DA02EDA49816FE2368C87659C040A6F2FBB5"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\AuthFileWatcher.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\AuthFileWatcher.cs",
+    "sha256": "21EA360FE6AA5484FEFBD84AAE705D87D998730D8AD7DD2E6561CAED012A077D"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\AutoResetCreditsScheduler.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\AutoResetCreditsScheduler.cs",
+    "sha256": "55591E2A8AA9FC507C8D98D9C0FC7FA41103C6F29C5902A0165038FF353BB766"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\CacheStore.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\CacheStore.cs",
+    "sha256": "A7CCCD93EE8FD4C3E51FB0C291ACA3A72E206FBFC0170647D538551E15A59D6F"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\CodexAppServerClient.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\CodexAppServerClient.cs",
+    "sha256": "94454CE06E6A788A7FB38B18B84754FE23DFF645707B5A7AFBF63FE0791353BC"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\CodexCliLocator.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\CodexCliLocator.cs",
+    "sha256": "66B2E1433C027F7C15339E866964F4C48560830AB6B503513C083954406980DD"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\CodexDesktopRestarter.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\CodexDesktopRestarter.cs",
+    "sha256": "E10E1AB576DAB995659B1A3841146AF8D70346A9297FC4BE673CC55330BBE7AE"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\CodexService.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\CodexService.cs",
+    "sha256": "47C571E7CA0456156BAE68D7644ED1C77471D9BD3368CE943F9A9599B977EA82"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\ICodexService.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\ICodexService.cs",
+    "sha256": "1CE0150F8FC2A5FDC5F8E45818E93FFEFBBD34F6D2D508E78BF6C613550DA7EB"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\IQuotaToastNotifier.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\IQuotaToastNotifier.cs",
+    "sha256": "D9122DD2298EEA4EBF1358816A6D23E70BE34E79D8C9950203A410E1483D64D9"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\JsonStore.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\JsonStore.cs",
+    "sha256": "D8A6BDC42F604C62D907CD2049340AED8766EB8C72CEE8A3E8ABAC21EA8AD8AB"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\RateLimitClassifier.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\RateLimitClassifier.cs",
+    "sha256": "E6BB141D4E3215C89A6D4BB47474B03D476CDC1782CDEE5387DF4729758A4823"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\RateLimitQuotaAlertTracker.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\RateLimitQuotaAlertTracker.cs",
+    "sha256": "39235E18E9E20B326D667626EB857DA3AFE7B095A594AC3DEF79B6996619CA48"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\ResetCreditsClient.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\ResetCreditsClient.cs",
+    "sha256": "A8D06F1B63DC94FB5B9D8E0816BFD81CE004DED003C70A8BA8676644134EAC8C"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\SafeLogger.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\SafeLogger.cs",
+    "sha256": "CC2D6101E7B2732B5B69E7B07589CC007128C2DEDCDF6418C8DABB4DB8C69ED7"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\SettingsStore.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\SettingsStore.cs",
+    "sha256": "F3DB6B00B3D38AE9E2279777593239676F90DF4EE7FB8825379E78BB24E2C50D"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\SingleInstanceService.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\SingleInstanceService.cs",
+    "sha256": "2EA4150EFBEA4B597160CC9977ABB37152E3DD0F1B502009D0F13751DA7B894B"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\SwitchHooks.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\SwitchHooks.cs",
+    "sha256": "CD00F17295D7DC286A1B63A758019719E810F25520904DDCFBA72F4FA61175CF"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\TempHomeScope.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\TempHomeScope.cs",
+    "sha256": "886C3FF04FFEE6897668DB814731D621A0C0C6BF7B4063DF1925B4CF9F44A63A"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\TrayIconService.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\TrayIconService.cs",
+    "sha256": "5CD795A56AB47A7CA1C41A7228C00310AD01DB46CA50A07CB65AFF73459F96B3"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\UiConverters.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\UiConverters.cs",
+    "sha256": "BAF823FC119871A13F5D46CC71B660B10C1577FAA81847463128BBB4206EED63"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\WindowsClipboard.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\WindowsClipboard.cs",
+    "sha256": "FA7BBDDC448A346991C8538CB55EFF406DE9CD30C8BFAB3867E60F28AA228BE4"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Services\\WindowsStartupRegistration.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Services\\WindowsStartupRegistration.cs",
+    "sha256": "A1325DD9BAE4F70D41F0BDF97B7FBA299ED1E31C6043F25350E3933B19D66580"
+  },
+  {
+    "target": "src\\CodexAccountManager\\ViewModels\\AccountCardViewModel.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\ViewModels\\AccountCardViewModel.cs",
+    "sha256": "CDC31CF89B047E77F8807EB8DFCC304A4059AA35FC7B3110FE242DEB9EACA322"
+  },
+  {
+    "target": "src\\CodexAccountManager\\ViewModels\\MainViewModel.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\ViewModels\\MainViewModel.cs",
+    "sha256": "EC75C275B498A93C78408FE58770FF197741909F4B7BE902007EC6875730E4CA"
+  },
+  {
+    "target": "src\\CodexAccountManager\\ViewModels\\ObservableObject.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\ViewModels\\ObservableObject.cs",
+    "sha256": "DC04937D5D0D347D6FD9CDA6AD6C6FB54A5F5D2224EC175FBC4135353DF4F3BC"
+  },
+  {
+    "target": "src\\CodexAccountManager\\ViewModels\\RateLimitWindowItemViewModel.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\ViewModels\\RateLimitWindowItemViewModel.cs",
+    "sha256": "EC4294A39ACB4278FF82DD156DFE64FE6EA40756FD7EE7C1774B1D8568CCA211"
+  },
+  {
+    "target": "src\\CodexAccountManager\\ViewModels\\RelayCommand.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\ViewModels\\RelayCommand.cs",
+    "sha256": "1420F2D6AB79CCD35C5688A7838296E6904EA502984DE8C6AFC28A846E80D1F1"
+  },
+  {
+    "target": "src\\CodexAccountManager\\ViewModels\\ResetCreditsViewModel.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\ViewModels\\ResetCreditsViewModel.cs",
+    "sha256": "90402E5DAECF736BDA2AFF6C0B2909BF112AFD1CE8A995041B052B354110F5DF"
+  },
+  {
+    "target": "src\\CodexAccountManager\\ViewModels\\UsageDetailsViewModel.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\ViewModels\\UsageDetailsViewModel.cs",
+    "sha256": "E958EEF3B1927B172F578F76CDAD273E6350EDA7F79C59D263BDF994859A8CAA"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Views\\LoginWindow.xaml",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Views\\LoginWindow.xaml",
+    "sha256": "6EE82A0DF29EA9BFB17BB25EFA68E143836DF1BD95C9200F3931781E9AB79272"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Views\\LoginWindow.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Views\\LoginWindow.xaml.cs",
+    "sha256": "9605DCD267CDBE233E9AA03C4FDB2C1E7424F5F82BA1DFB99354920A00A760D3"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Views\\ResetCreditsWindow.xaml",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Views\\ResetCreditsWindow.xaml",
+    "sha256": "AA1071AAD0CBD69468C39ED04A2A913470AFDDE8951FA8B5B6FC0D31EDEC06B8"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Views\\ResetCreditsWindow.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Views\\ResetCreditsWindow.xaml.cs",
+    "sha256": "FF56165468422A3FDDE7307A5E358475A4E66837A280D375160008C2CE03B5E6"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Views\\SettingsWindow.xaml",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Views\\SettingsWindow.xaml",
+    "sha256": "046F9DC58E7ED4D44704580410FF6165E06E1E65827BD6FCF3194D40BA65B480"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Views\\SettingsWindow.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Views\\SettingsWindow.xaml.cs",
+    "sha256": "71349BF738D36513E0B04E71F10C01EF377C8AFFA645C1808D4DDB85AF039913"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Views\\StyledDialogWindow.xaml",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Views\\StyledDialogWindow.xaml",
+    "sha256": "9AA7493A1633AC33887D34AD6656725E71DAC2BE7FB844D74B3B305B0BD35473"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Views\\StyledDialogWindow.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Views\\StyledDialogWindow.xaml.cs",
+    "sha256": "CE71F20C11F63CA8746FC8EC4E12E9B0B81FE20D649182A393F003A20451DE62"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Views\\UsageWindow.xaml",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Views\\UsageWindow.xaml",
+    "sha256": "7283CE9AC16AD792D251CD57D197ED10FA466FF70F33F99B8008072A9D40B426"
+  },
+  {
+    "target": "src\\CodexAccountManager\\Views\\UsageWindow.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\src\\CodexAccountManager\\Views\\UsageWindow.xaml.cs",
+    "sha256": "94192F9A695F47BDEA3F27B525C41D8877972A5BE6D9B29DB445AE27C58AB674"
+  },
+  {
+    "target": "tests\\CodexAccountManager.SmokeTests\\CodexAccountManager.SmokeTests.csproj",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\tests\\CodexAccountManager.SmokeTests\\CodexAccountManager.SmokeTests.csproj",
+    "sha256": "F0F4DA25AEBB322DF2CCBA17EB38162D926EEF3E0AB955BC6E54FC80572DC625"
+  },
+  {
+    "target": "tests\\CodexAccountManager.SmokeTests\\Program.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\tests\\CodexAccountManager.SmokeTests\\Program.cs",
+    "sha256": "C733098BC180E43E080FA2A16C0A170CD5A83DB9EEF2A4737802B81A733BB00F"
+  },
+  {
+    "target": "tests\\CodexAccountManager.UiSmoke\\CodexAccountManager.UiSmoke.csproj",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\tests\\CodexAccountManager.UiSmoke\\CodexAccountManager.UiSmoke.csproj",
+    "sha256": "B4C85B442E8B617367D886E9305E1C5A37B5661D3CD9A2EE64CE81A7FB17B18E"
+  },
+  {
+    "target": "tests\\CodexAccountManager.UiSmoke\\Program.cs",
+    "source": "F:\\Nextcloud\\project\\codex账户管理器\\tests\\CodexAccountManager.UiSmoke\\Program.cs",
+    "sha256": "FA45251B7C5F640476745A0749E0A79E15811279C45FC240F4558E7516053246"
+  },
+  {
+    "target": "src\\CodexUpdateManager.Core\\CodexUpdateManager.Core.csproj",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager.Core\\CodexUpdateManager.Core.csproj",
+    "sha256": "0E6C79EFF8170973C5A7E75B74406330F3A9BC9FFD028A3155E759DD56C3A77D"
+  },
+  {
+    "target": "src\\CodexUpdateManager.Core\\Models\\CodexPackageInfo.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager.Core\\Models\\CodexPackageInfo.cs",
+    "sha256": "AD73B455AAC9C8944AED677FF38E1290F078898ED8D2CA1844E4749366C314A2"
+  },
+  {
+    "target": "src\\CodexUpdateManager.Core\\Models\\ElevatedInstallResult.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager.Core\\Models\\ElevatedInstallResult.cs",
+    "sha256": "DB21E56734BB2EA023EB964F7B980D771180A7ACCA7DF76620738F9C07062C62"
+  },
+  {
+    "target": "src\\CodexUpdateManager.Core\\Models\\UpdateCheckResult.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager.Core\\Models\\UpdateCheckResult.cs",
+    "sha256": "CA7CFD0A952EE49D2BE5A8E696B71DE3BF39506077F399624C741B83C74B201C"
+  },
+  {
+    "target": "src\\CodexUpdateManager.Core\\Services\\CurrentPackageProvider.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager.Core\\Services\\CurrentPackageProvider.cs",
+    "sha256": "1CB4FF4F668DD3EBDA3061445268CE29BE1F557381B370096DF40D9D9FD47B73"
+  },
+  {
+    "target": "src\\CodexUpdateManager.Core\\Services\\PrivilegedInstallService.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager.Core\\Services\\PrivilegedInstallService.cs",
+    "sha256": "E8F324073EC12734077322C0E3084298EF37F1C2C947945514C02B1A17D91073"
+  },
+  {
+    "target": "src\\CodexUpdateManager.Core\\Services\\StagedPackageEventProvider.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager.Core\\Services\\StagedPackageEventProvider.cs",
+    "sha256": "B40E9D39D5F76489A9F348949F2DDDDF30B13946926DD88353EB44BE4117A6FD"
+  },
+  {
+    "target": "src\\CodexUpdateManager.Core\\Services\\UpdateCheckService.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager.Core\\Services\\UpdateCheckService.cs",
+    "sha256": "7567D4404912D6F324F62A77F3221076B0F575A6AD6F49635A32829275B7D798"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\App.xaml",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\App.xaml",
+    "sha256": "695D5587AB3D896DA538ADFED6E0DB08DD38B059BF7979027E15B8476ACC662F"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\App.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\App.xaml.cs",
+    "sha256": "E64E1D40EED3069CCD12E739B3AA9A2DF6D32153CEAEABD88BE5EA56863649F0"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\AssemblyInfo.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\AssemblyInfo.cs",
+    "sha256": "3FAC2AF92385F676E9A941BEFD23FE38F0A5FA6167D4A3A88F07E730C5595CA3"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\CodexUpdateManager.csproj",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\CodexUpdateManager.csproj",
+    "sha256": "D7C9094F5BC5859E26108D9D7F4C26A15BD703E4578E5C27F0100E720BB706BA"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\MainWindow.xaml",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\MainWindow.xaml",
+    "sha256": "E700F25AF51A5AE70E202A77A02289CE4C2360EFFBC6689BDC48F666F1622471"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\MainWindow.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\MainWindow.xaml.cs",
+    "sha256": "A3539501B4682B12ABD8FA39E6566AD3DB33E2747E18E7681B92F39918DD0E87"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\Assets\\CodexUpdateManager.ico",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\Assets\\CodexUpdateManager.ico",
+    "sha256": "47D345E4F4FBB870F38E612A3582EC7145CCCBCAA177227F9753F032D93BCB47"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\Services\\InstallConfirmationService.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\Services\\InstallConfirmationService.cs",
+    "sha256": "48972FD4E26B68A93B308061A62941BA62029F45BC9F666053A9AB2060683961"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\Services\\SelfElevatingInstallLauncher.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\Services\\SelfElevatingInstallLauncher.cs",
+    "sha256": "7346D62DE4B79684618EE3BF696E0406FCEDFF7C52E7A8B6A838B2F9ECBCACC9"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\Services\\SingleInstanceService.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\Services\\SingleInstanceService.cs",
+    "sha256": "9FDB8A1732221633F4765E42F98D00D68A237BDC8E402622EA93913F05FCB1DF"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\Services\\StartupService.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\Services\\StartupService.cs",
+    "sha256": "02BF4939BF03FD80D806EB19680E38AD86B6F931FD119527CF2598905BB2E663"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\Services\\TrayService.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\Services\\TrayService.cs",
+    "sha256": "C099D5BF860655CE24701991527B17CE1E2D896BA388AA9B1176A3043AC0BCFF"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\Services\\TrayStateService.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\Services\\TrayStateService.cs",
+    "sha256": "42FA22BAA30488306833485F27AFFE03F2EC851F723B9B1AC51F332581B5450F"
+  },
+  {
+    "target": "src\\CodexUpdateManager\\ViewModels\\MainViewModel.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Update Manager\\src\\CodexUpdateManager\\ViewModels\\MainViewModel.cs",
+    "sha256": "71715D438810E3336E5C2A53B210719864285CC93CFC828BBBC67FEE1E5B5679"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\app.manifest",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\app.manifest",
+    "sha256": "E390C5DEE5C17D7A31B8C9F8D90B7417DC0A33222A312F0B83DF7A0CD045DF7D"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\App.xaml",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\App.xaml",
+    "sha256": "5D076D199096780861865E98AC043E92D877418C5028EF1F28C2E3968266102D"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\App.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\App.xaml.cs",
+    "sha256": "3AA07D1F191921B658B656D728F4FC9F7419E17F7A9B32CA94EB2263A32523C9"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\CodexTelegramNotifier.csproj",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\CodexTelegramNotifier.csproj",
+    "sha256": "669E76E7AE1C47F5B9A6FBA1CFCE9E7AD6060C2613C5ED8A4C768F436C27F249"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\CoreBridge.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\CoreBridge.cs",
+    "sha256": "80129F44FEEB008E32FCFBC4A6809CD899517897791B07B0AE180F4C3A13470A"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\MainViewModel.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\MainViewModel.cs",
+    "sha256": "FF1FE136B22E32C6A6B82862BD7E3F4B94E9ABB8E916712D77B5170FF986FAF8"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\MainWindow.xaml",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\MainWindow.xaml",
+    "sha256": "CE8AF9A401026E891D024BB8A67D51241DBA3841E7867E8DC5BC319F5F6D8A56"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\MainWindow.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\MainWindow.xaml.cs",
+    "sha256": "FE26413B9834057669429FF735912160108B168D185FD8F81873650CBA92841E"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\Models.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\Models.cs",
+    "sha256": "9D0C670A8EED8D8BE0F2AAD48C96F3AF89A5069C0DE82D442425ED6A927EB9B8"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\SettingsWindow.xaml",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\SettingsWindow.xaml",
+    "sha256": "24F26B67D0294ACC64AE5D2A80EAB1CD1DF35B8833AFB72DB5B9546CCE1D69C8"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\SettingsWindow.xaml.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\SettingsWindow.xaml.cs",
+    "sha256": "7BE3A4F5604B8744E4AB08DC3E090CA4216A2867B5BB83A56C68B5A673308DB3"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\Smoke.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\Smoke.cs",
+    "sha256": "6F50DE03D5B95DB24B9B3CF6787183620AB403039ED6860EFC780E2FFF4F1D8D"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\StartupRegistration.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\StartupRegistration.cs",
+    "sha256": "7C4CE816C89B75697E270A704BE7F181CD543132E26B4211F7447DC9BBEAC1AB"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\TrayController.cs",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\TrayController.cs",
+    "sha256": "A3C2527E9D52559C3F04F7219EB9CB60F679BA54E1FC6DA6023E392F54E8B71F"
+  },
+  {
+    "target": "src\\CodexTelegramNotifier\\Assets\\notifier.ico",
+    "source": "F:\\Nextcloud\\project\\codex相关插件\\Codex Telegram Notifier\\gui\\Assets\\notifier.ico",
+    "sha256": "FADCA26F035D946F4629C4F1E219F47899A497EB04B9D418C0FD3FA8CBAAF1E4"
+  }
+]

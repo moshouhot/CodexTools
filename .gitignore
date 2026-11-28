@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+publish/
+artifacts/
+.vs/
+/CodexTools.exe
+codex-accounts-*.zip
+docs/credential-overwrite-incident.md
+docs/hook-migration-plan.json
+HANDOFF-CODEX-UPDATE.md
+
