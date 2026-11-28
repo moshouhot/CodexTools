@@ -1,0 +1,85 @@
+<Window x:Class="CodexAccountManager.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="设置"
+        Icon="pack://application:,,,/CodexAccountManager;component/Assets/codex.ico"
+        Width="560"
+        Height="420"
+        MinWidth="500"
+        MinHeight="340"
+        ResizeMode="NoResize"
+        Background="#F5F7FB"
+        ShowInTaskbar="False">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource UiTextBrush}" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Style="{StaticResource CommonQuietButton}" Content="关闭" IsCancel="True" Click="CloseButton_OnClick" Margin="0" />
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="设置" FontSize="23" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                <TextBlock Text="程序" FontSize="14" FontWeight="SemiBold" />
+                <Border Margin="0,5,0,10" Padding="10" Background="White" BorderBrush="{StaticResource UiBorderBrush}" BorderThickness="1" CornerRadius="7">
+                    <StackPanel>
+                        <CheckBox x:Name="StartWithWindowsCheckBox" Content="开机自启" Checked="Option_OnChanged" Unchecked="Option_OnChanged" />
+                        <CheckBox x:Name="MinimizeToTrayCheckBox" Margin="0,8,0,0" Content="关闭主窗口时最小化到托盘" Checked="Option_OnChanged" Unchecked="Option_OnChanged" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="临期重置券" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,5" />
+                <Border Margin="0,0,0,12" Padding="10" Background="White" BorderBrush="{StaticResource UiBorderBrush}" BorderThickness="1" CornerRadius="7">
+                    <StackPanel>
+                        <CheckBox x:Name="AutoResetCreditsCheckBox" Content="自动使用即将到期的重置券" Checked="AutoReset_OnChanged" Unchecked="AutoReset_OnChanged" />
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="到期前" VerticalAlignment="Center" />
+                            <ComboBox x:Name="AutoResetLeadComboBox" Width="70" Margin="8,0" SelectedIndex="1" SelectionChanged="AutoResetLead_OnChanged">
+                                <ComboBoxItem Content="5 分钟" /><ComboBoxItem Content="10 分钟" />
+                            </ComboBox>
+                            <TextBlock Text="且周剩余 &lt;90% 时使用一张" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock x:Name="AutoResetStatusText" Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource UiMutedBrush}" TextWrapping="Wrap" />
+                        <Button x:Name="AcknowledgeResetPauseButton" Content="核对后解除自动暂停" Style="{StaticResource CommonButton}" Margin="0,8,0,0" HorizontalAlignment="Left" Click="AcknowledgeResetPause_OnClick" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="账号库" FontSize="14" FontWeight="SemiBold" />
+                <Border Margin="0,7,0,14" Padding="12" Background="White" BorderBrush="{StaticResource UiBorderBrush}" BorderThickness="1" CornerRadius="7">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock x:Name="AccountsPathText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Style="{StaticResource CommonButton}" Content="打开文件夹" Click="OpenAccounts_OnClick" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="Codex CLI" FontSize="14" FontWeight="SemiBold" />
+                <Border Margin="0,7,0,14" Padding="12" Background="White" BorderBrush="{StaticResource UiBorderBrush}" BorderThickness="1" CornerRadius="7">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <TextBlock x:Name="CliPathText" TextWrapping="Wrap" />
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+                            <TextBlock x:Name="CliVersionText" Foreground="{StaticResource UiMutedBrush}" VerticalAlignment="Center" FontSize="12" />
+                            <Button Style="{StaticResource CommonButton}" Content="重新检测" Click="RedetectCli_OnClick" Margin="14,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="日志" FontSize="14" FontWeight="SemiBold" />
+                <Border Margin="0,7,0,14" Padding="12" Background="White" BorderBrush="{StaticResource UiBorderBrush}" BorderThickness="1" CornerRadius="7">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LogsPathText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Style="{StaticResource CommonButton}" Content="打开日志文件夹" Click="OpenLogs_OnClick" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="关于" FontSize="14" FontWeight="SemiBold" />
+                <TextBlock Margin="0,5,0,0" Text="Codex Account Manager V1.0" Foreground="{StaticResource UiMutedBrush}" FontSize="12" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

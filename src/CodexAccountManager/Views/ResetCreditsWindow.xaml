@@ -1,0 +1,103 @@
+<Window x:Class="CodexAccountManager.Views.ResetCreditsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:services="clr-namespace:CodexAccountManager.Services"
+        Title="使用重置券"
+        Icon="pack://application:,,,/CodexAccountManager;component/Assets/codex.ico"
+        Width="520" Height="420" MinWidth="460" MinHeight="300"
+        Background="#F5F7FB" ShowInTaskbar="False"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        Loaded="Window_OnLoaded" Closing="Window_OnClosing" Closed="Window_OnClosed">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <services:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" />
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource UiTextBrush}" />
+        </Style>
+        <DataTemplate x:Key="CreditTemplate">
+            <Border Padding="12,8" Margin="0,0,0,6" Background="White"
+                    BorderBrush="{StaticResource UiBorderBrush}" BorderThickness="1" CornerRadius="6">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,8,0" />
+                        <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding StatusText}" FontSize="12" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#18845B" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasUnavailableReason}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource UiMutedBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Border Margin="8,0,0,0" Padding="6,1" Background="#ECFDF3" CornerRadius="3"
+                                    Visibility="{Binding IsPreferred, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Text="优先使用" Foreground="#027A48" FontSize="11" />
+                            </Border>
+                        </WrapPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding ExpiryText, StringFormat=到期时间：{0}}" Margin="0,4,0,0"
+                               Foreground="{StaticResource UiMutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding UnavailableReason}" Margin="0,4,0,0"
+                               Foreground="#B42318" FontSize="12" TextWrapping="Wrap"
+                               Visibility="{Binding HasUnavailableReason, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="可用重置券" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Email}" Margin="0,3,0,0" Foreground="{StaticResource UiMutedBrush}" FontSize="13" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CountText}" Margin="0,2,0,0" Foreground="{StaticResource UiMutedBrush}" FontSize="12" />
+            </StackPanel>
+            <Button Grid.Column="1" Style="{StaticResource CommonButton}" Content="刷新" Margin="0"
+                    VerticalAlignment="Top" Command="{Binding RefreshCommand}" />
+        </Grid>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid>
+                <ItemsControl ItemsSource="{Binding Credits}" ItemTemplate="{StaticResource CreditTemplate}" />
+                <Border Padding="14" Background="White" BorderBrush="{StaticResource UiBorderBrush}"
+                        BorderThickness="1" CornerRadius="7" VerticalAlignment="Top"
+                        Visibility="{Binding HasCredits, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                    <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource UiMutedBrush}" />
+                </Border>
+            </Grid>
+        </ScrollViewer>
+        <Border Grid.Row="2" Padding="8" Margin="0,8,0,8" CornerRadius="6">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="#EEF5FF" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasError}" Value="True">
+                            <Setter Property="Background" Value="#FFF7E6" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="12" Foreground="#475467" />
+            </ScrollViewer>
+        </Border>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="使用最近到期券" Style="{StaticResource CommonPrimaryButton}" MinWidth="150"
+                    IsEnabled="{Binding PreferredCredit.CanUse, FallbackValue=False}"
+                    Command="{Binding UseCommand}" CommandParameter="{Binding PreferredCredit}" />
+            <Button Content="关闭" Style="{StaticResource CommonButton}" Margin="0"
+                    MinWidth="78" IsEnabled="{Binding CanClose}" IsCancel="True"
+                    Click="CloseButton_OnClick" />
+        </StackPanel>
+    </Grid>
+</Window>

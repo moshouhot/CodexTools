@@ -1,0 +1,82 @@
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+  <SolidColorBrush x:Key="UiTextBrush" Color="#172033" />
+  <SolidColorBrush x:Key="UiMutedBrush" Color="#667085" />
+  <SolidColorBrush x:Key="UiSubtleBrush" Color="#98A2B3" />
+  <SolidColorBrush x:Key="UiBorderBrush" Color="#E4E7EC" />
+  <SolidColorBrush x:Key="UiPrimaryBrush" Color="#2563EB" />
+  <SolidColorBrush x:Key="UiPrimaryHoverBrush" Color="#1D4ED8" />
+  <SolidColorBrush x:Key="UiPrimaryPressedBrush" Color="#1E40AF" />
+  <Style TargetType="{x:Type Window}">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+  </Style>
+  <Style x:Key="CommonButton" TargetType="Button">
+    <Setter Property="Background" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#D0D5DD" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="#344054" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Margin" Value="0,0,8,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="ButtonSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="ButtonSurface" Property="Background" Value="#F2F4F7" />
+              <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="#98A2B3" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="ButtonSurface" Property="Background" Value="#EAECF0" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.55" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="CommonPrimaryButton" TargetType="Button" BasedOn="{StaticResource CommonButton}">
+    <Setter Property="Background" Value="{StaticResource UiPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource UiPrimaryBrush}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="PrimarySurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="PrimarySurface" Property="Background" Value="{StaticResource UiPrimaryHoverBrush}" />
+              <Setter TargetName="PrimarySurface" Property="BorderBrush" Value="{StaticResource UiPrimaryHoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="PrimarySurface" Property="Background" Value="{StaticResource UiPrimaryPressedBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="PrimarySurface" Property="Opacity" Value="0.55" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="CommonQuietButton" TargetType="Button" BasedOn="{StaticResource CommonButton}">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="#475467" />
+  </Style>
+  <Style TargetType="ProgressBar">
+    <Setter Property="Height" Value="7" />
+    <Setter Property="Background" Value="#EEF2F6" />
+  </Style>
+</ResourceDictionary>
