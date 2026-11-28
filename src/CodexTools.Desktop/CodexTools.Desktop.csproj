@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Console subsystem keeps PowerShell stdout capture and stdin available for the Hook / CLI
+         tooling; EntryPoint hides the OS-allocated console when the app starts in GUI mode. -->
+    <OutputType>Exe</OutputType><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings><ApplicationIcon>Assets/codex.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest><Version>1.0.2</Version>
+    <AssemblyName>CodexTools</AssemblyName>
+    <StartupObject>CodexTools.Desktop.EntryPoint</StartupObject>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>None</DebugType><DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets/codex.ico" />
+    <ProjectReference Include="../CodexTools.Cli/CodexTools.Cli.csproj" />
+    <ProjectReference Include="../CodexAccountManager/CodexAccountManager.csproj" />
+    <ProjectReference Include="../CodexUpdateManager/CodexUpdateManager.csproj" />
+    <ProjectReference Include="../CodexTelegramNotifier/CodexTelegramNotifier.csproj" />
+  </ItemGroup>
+</Project>

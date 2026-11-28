@@ -1,0 +1,25 @@
+<Application x:Class="CodexTools.Desktop.App"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" ShutdownMode="OnExplicitShutdown">
+ <Application.Resources>
+  <ResourceDictionary>
+   <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="pack://application:,,,/CodexAccountManager;component/ModuleResources.xaml" />
+   </ResourceDictionary.MergedDictionaries>
+   <Style x:Key="NavigationButton" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="#475467"/><Setter Property="Background" Value="Transparent"/>
+    <Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="14,12"/><Setter Property="Margin" Value="0,0,0,6"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+     <Border x:Name="Surface" CornerRadius="7" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+      <ContentPresenter VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#F2F4F7"/></Trigger>
+      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Surface" Property="Background" Value="#EAF1FF"/><Setter Property="Foreground" Value="#1D4ED8"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+   </Style>
+  </ResourceDictionary>
+ </Application.Resources>
+</Application>
