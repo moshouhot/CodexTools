@@ -1,0 +1,89 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" x:Class="CodexUpdateManager.ModulePage" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <UserControl.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="18,9" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style x:Key="MutedText" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#6B7280" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+  </UserControl.Resources>
+  <Grid Margin="26">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="12" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="16" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <StackPanel Grid.Row="0">
+      <TextBlock Text="Codex Update Manager" FontSize="25" FontWeight="SemiBold" Foreground="#111827" />
+      <TextBlock Text="显示应用版本与 Windows 包版本，核对系统暂存更新。" Margin="0,4,0,0" Style="{StaticResource MutedText}" />
+    </StackPanel>
+    <ScrollViewer Grid.Row="2" MaxHeight="360" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="18">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Text="当前已安装" FontSize="15" FontWeight="SemiBold" Foreground="#111827" />
+              <TextBlock Text="应用版本（关于）" Margin="0,8,0,0" Style="{StaticResource MutedText}" />
+              <TextBlock Text="{Binding CurrentAppVersion}" Margin="0,4,0,0" FontSize="20" FontWeight="SemiBold" Foreground="#111827" />
+              <TextBlock Text="{Binding CurrentVersion, StringFormat=Windows 包版本：{0}}" Margin="0,8,0,0" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="24,0,0,0">
+              <TextBlock Text="待安装更新" FontSize="15" FontWeight="SemiBold" Foreground="#111827" />
+              <TextBlock Text="应用版本（关于）" Margin="0,8,0,0" Style="{StaticResource MutedText}" />
+              <TextBlock Text="{Binding TargetAppVersion}" Margin="0,4,0,0" FontSize="20" FontWeight="SemiBold" Foreground="#111827" />
+              <TextBlock Text="{Binding TargetVersion, StringFormat=Windows 包版本：{0}}" Margin="0,8,0,0" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Margin="0,12,0,0" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="18">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Width="38" Height="38" CornerRadius="19" Background="#EEF2FF" VerticalAlignment="Top">
+              <TextBlock Text="↻" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#4F46E5" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0">
+              <TextBlock Text="{Binding StatusTitle}" FontSize="16" FontWeight="SemiBold" Foreground="#111827" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding TargetState, StringFormat=暂存更新包状态：{0}}" Margin="0,5,0,0" TextWrapping="Wrap">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                    <Style.Triggers><DataTrigger Binding="{Binding HasUpdate}" Value="False"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+              <TextBlock Text="{Binding StatusDescription}" Margin="0,5,0,0" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="4">
+      <CheckBox Content="更新完成后自动重新打开 Codex" IsChecked="{Binding AutoRelaunch}" Margin="0,0,0,10" FontSize="13" Foreground="#374151" />
+      <Grid Margin="0,0,0,10">
+        <TextBlock Text="{Binding LastChecked, StringFormat=上次检查：{0}}" VerticalAlignment="Center" Style="{StaticResource MutedText}" />
+        <Button Content="重新检查" HorizontalAlignment="Right" Command="{Binding RefreshCommand}" />
+      </Grid>
+      <TextBlock Text="{Binding LastInstallMessage, StringFormat=上次更新：{0}}" TextWrapping="Wrap" Margin="0,0,0,8" ToolTip="{Binding LogPath}">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Style.Triggers><DataTrigger Binding="{Binding LastInstallMessage}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+          </Style>
+        </TextBlock.Style>
+      </TextBlock>
+      <Button Content="查看更新日志" HorizontalAlignment="Right" Margin="0,0,0,10" Command="{Binding OpenLogCommand}" ToolTip="{Binding LogPath}" />
+      <Button Content="立即更新" Height="40" Margin="0,0,0,2" HorizontalAlignment="Stretch" Command="{Binding InstallCommand}" />
+    </StackPanel>
+  </Grid>
+</UserControl>
