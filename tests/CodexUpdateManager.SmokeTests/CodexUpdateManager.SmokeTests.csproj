@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><UseWPF>true</UseWPF><DisableWinExeOutputInference>true</DisableWinExeOutputInference></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../src/CodexUpdateManager/CodexUpdateManager.csproj" /></ItemGroup>
+</Project>
