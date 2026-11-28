@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>CodexTelegramNotifier</AssemblyName>
+    <ApplicationIcon>Assets\notifier.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" /><Page Remove="App.xaml" /><None Include="App.xaml" />
+    <ProjectReference Include="../CodexTools.Notifications/CodexTools.Notifications.csproj" />
+    <Resource Include="Assets\notifier.ico" />
+  </ItemGroup>
+</Project>

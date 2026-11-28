@@ -1,0 +1,186 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" x:Class="CodexTelegramNotifier.ModulePage" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <UserControl.Resources>
+    <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+      <SolidColorBrush x:Key="Ink" Color="#182B37" />
+      <SolidColorBrush x:Key="Muted" Color="#647681" />
+      <SolidColorBrush x:Key="Accent" Color="#16785D" />
+      <BooleanToVisibilityConverter x:Key="BoolVisibility" />
+      <Style TargetType="Window">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="#F5F7F8" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+      </Style>
+      <Style TargetType="Button">
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="Background" Value="White" />
+        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+        <Setter Property="BorderBrush" Value="#D8E0E4" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Body" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Body" Property="Opacity" Value="0.85" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="Body" Property="Opacity" Value="0.4" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style TargetType="TextBox">
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="BorderBrush" Value="#D8E0E4" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <Grid Margin="22,18,22,12">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Grid Margin="0,0,0,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="Codex Telegram Notifier" FontSize="23" FontWeight="SemiBold" />
+        <TextBlock Text="选择需要额外 Telegram 通知的 Codex 对话" Foreground="{StaticResource Muted}" Margin="0,7,0,0" />
+      </StackPanel>
+      <Button Grid.Column="1" Content="Telegram 设置" Click="SettingsClick" IsEnabled="{Binding CanEdit}" VerticalAlignment="Top" Margin="12,3,0,0" />
+    </Grid>
+    <Border Grid.Row="1" Background="White" BorderBrush="#DCE5E6" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding ModeLabel}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
+          <TextBlock Text="{Binding CountLabel}" Foreground="{StaticResource Muted}" Margin="0,4,0,0" />
+        </StackPanel>
+        <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+          <Button Content="{Binding IntegrationLabel}" Command="{Binding IntegrationCommand}" Background="{StaticResource Accent}" BorderBrush="{StaticResource Accent}" Foreground="White" />
+          <Button Content="{Binding PauseLabel}" Command="{Binding PauseCommand}" />
+          <Button Content="发送测试" Command="{Binding TestCommand}" Margin="0" />
+        </WrapPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="2" Margin="0,0,0,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="最近对话" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <Grid>
+          <TextBox Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" ToolTip="按项目、路径或任务标题查找" />
+          <TextBlock Text="按项目、路径或任务标题搜索" IsHitTestVisible="False" Margin="11,0" VerticalAlignment="Center" Foreground="{StaticResource Muted}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Query}" Value="">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Grid>
+      </StackPanel>
+      <Button Grid.Column="1" Content="刷新" Command="{Binding RefreshCommand}" VerticalAlignment="Bottom" Margin="10,0,0,0" />
+    </Grid>
+    <Grid Grid.Row="3">
+      <ListBox x:Name="ConversationList" ItemsSource="{Binding VisibleThreads}" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Focusable" Value="False" />
+          </Style>
+        </ListBox.ItemContainerStyle>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <Border Background="White" BorderBrush="#DEE5E8" BorderThickness="1" CornerRadius="7" Padding="13,8">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{Binding Selected, Mode=OneWay}" Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" VerticalAlignment="Center" Margin="0,0,13,0" ToolTip="开启或关闭本对话的 Telegram 通知" />
+                <StackPanel Grid.Column="1" Margin="0,0,14,0">
+                  <TextBlock FontSize="13" TextTrimming="CharacterEllipsis">
+                    <TextBlock.ToolTip>
+                      <MultiBinding StringFormat="{}{0} · {1}">
+                        <Binding Path="Project" />
+                        <Binding Path="Title" />
+                      </MultiBinding>
+                    </TextBlock.ToolTip>
+                    <Run Text="{Binding Project}" FontWeight="SemiBold" />
+                    <Run Text=" · " />
+                    <Run Text="{Binding Title}" />
+                  </TextBlock>
+                  <TextBlock Text="{Binding Cwd}" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Cwd}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding StateLabel}" FontSize="11">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Selected}" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                  <TextBlock Text="{Binding LastResult}" FontSize="11" Foreground="{StaticResource Muted}" Margin="0,5,0,0" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Text="{Binding EmptyLabel}" Visibility="{Binding Empty, Converter={StaticResource BoolVisibility}}" TextAlignment="Center" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+    <StackPanel Grid.Row="4">
+      <TextBlock Text="{Binding MissingLabel}" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,8,0,0">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding MissingLabel}" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </TextBlock.Style>
+      </TextBlock>
+      <Border Background="#FFF3DA" CornerRadius="6" Padding="10" Margin="0,8,0,0" Visibility="{Binding TestActive, Converter={StaticResource BoolVisibility}}">
+        <DockPanel>
+          <Button Content="结束全开测试" Command="{Binding FinishTestCommand}" DockPanel.Dock="Right" Margin="8,0,0,0" />
+          <TextBlock Text="当前处于测试全开模式，未勾选的对话也可能发送。" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+      <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding ShowNotice, Converter={StaticResource BoolVisibility}}" />
+    </StackPanel>
+  </Grid>
+</UserControl>
