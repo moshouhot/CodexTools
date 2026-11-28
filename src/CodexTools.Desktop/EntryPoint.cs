@@ -6,14 +6,18 @@ using System.Runtime.InteropServices;
 namespace CodexTools.Desktop;
 
 /// <summary>
-/// Single entry point for the merged executable. Console commands are dispatched to
-/// <see cref="CodexTools.Cli.Cli"/>; every other invocation starts the WPF shell.
-/// The executable keeps the console subsystem so the Hook / CLI / PowerShell tooling
-/// can still capture stdout and read stdin; an OS-allocated console is hidden when the
-/// process was started on its own (double click / startup entry).
+/// Single entry point for the merged WinExe executable. Console commands are dispatched to
+/// <see cref="CodexTools.Cli.Cli"/>; every other invocation starts the WPF shell without
+/// allocating a console window.
 /// </summary>
 internal static class EntryPoint
 {
+    private const uint AttachParentProcess = 0xFFFFFFFF;
+    private const int StdInputHandle = -10;
+    private const int StdOutputHandle = -11;
+    private const int StdErrorHandle = -12;
+    private const uint FileTypeUnknown = 0;
+
     private static readonly HashSet<string> CliCommands = new(StringComparer.Ordinal)
     {
         "help", "list", "on", "off", "status", "configure", "pause", "resume",
@@ -21,15 +25,18 @@ internal static class EntryPoint
     };
     private static readonly string[] GuiFlags = ["--tray", "--background", "--smoke", "--elevated-install"];
 
-    [DllImport("kernel32.dll")] private static extern IntPtr GetConsoleWindow();
-    [DllImport("kernel32.dll")] private static extern uint GetConsoleProcessList(uint[] list, uint count);
-    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern bool AttachConsole(uint dwProcessId);
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr GetStdHandle(int nStdHandle);
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern uint GetFileType(IntPtr hFile);
 
     [STAThread]
     public static int Main(string[] args)
     {
-        if (IsCli(args)) return CodexTools.Cli.Cli.RunAsync(args).GetAwaiter().GetResult();
-        HideOwnConsole();
+        if (IsCli(args))
+        {
+            AttachParentConsoleIfNeeded();
+            return CodexTools.Cli.Cli.RunAsync(args).GetAwaiter().GetResult();
+        }
         var app = new App();
         app.InitializeComponent();
         return app.Run();
@@ -44,12 +51,15 @@ internal static class EntryPoint
         return false;
     }
 
-    private static void HideOwnConsole()
+    private static void AttachParentConsoleIfNeeded()
     {
-        var window = GetConsoleWindow();
-        if (window == IntPtr.Zero) return;
-        // Only hide a console created for this process; keep an inherited terminal visible.
-        var list = new uint[8];
-        if (GetConsoleProcessList(list, (uint)list.Length) <= 1) ShowWindow(window, 0);
+        if (!HasValidStdHandle(StdInputHandle) || !HasValidStdHandle(StdOutputHandle) || !HasValidStdHandle(StdErrorHandle))
+            AttachConsole(AttachParentProcess);
+    }
+
+    private static bool HasValidStdHandle(int stdHandle)
+    {
+        var handle = GetStdHandle(stdHandle);
+        return handle != IntPtr.Zero && handle != new IntPtr(-1) && GetFileType(handle) != FileTypeUnknown;
     }
 }
