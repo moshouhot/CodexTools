@@ -128,9 +128,17 @@ try
     var plan = await RunCli("hook-plan"); Check(plan.Exit == 0 && plan.Output.Contains("requires_approval") && !File.Exists(Path.Combine(home, "hooks.json")), "Hook plan does not write Codex configuration");
     var preparedCommand = StateJson.Text(JsonNode.Parse(plan.Output), "command")!;
     Check(StateJson.Text(JsonNode.Parse(plan.Output)?["handler"], "commandWindows") == preparedCommand && JsonNode.Parse(plan.Output)?["handler"]?["command_windows"] is null, "Hook handler preserves exact Codex commandWindows schema");
+    var capturesBeforeShell = Directory.Exists(store.PathFor("captures")) ? Directory.EnumerateFiles(store.PathFor("captures")).Count() : 0;
     var shellStart = new ProcessStartInfo("powershell.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
     foreach (var item in new[] { "-NoProfile", "-NonInteractive", "-Command", preparedCommand }) shellStart.ArgumentList.Add(item);
-    using (var shell = Process.Start(shellStart)!) { shell.StandardInput.Close(); var output = shell.StandardOutput.ReadToEndAsync(); var error = shell.StandardError.ReadToEndAsync(); await shell.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(20)); Check(shell.ExitCode == 0 && (await output).Trim() == "{}" && (await error) == "", "prepared Hook command executes in Windows PowerShell with spaced paths"); }
+    using (var shell = Process.Start(shellStart)!)
+    {
+        var output = shell.StandardOutput.ReadToEndAsync(); var error = shell.StandardError.ReadToEndAsync();
+        await shell.StandardInput.WriteAsync(privateHook.ToJsonString()); shell.StandardInput.Close();
+        await shell.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(20));
+        var capturesAfterShell = Directory.Exists(store.PathFor("captures")) ? Directory.EnumerateFiles(store.PathFor("captures")).Count() : 0;
+        Check(shell.ExitCode == 0 && (await output).Trim() == "{}" && (await error) == "" && capturesAfterShell == capturesBeforeShell + 1, "prepared Hook command executes synchronously in Windows PowerShell with spaced paths and stdin");
+    }
     var preview = await RunCli("test"); Check(preview.Exit == 0 && preview.Output.Contains("prepared"), "CLI test defaults to preview");
     var destination = Path.GetFullPath("artifacts/notifications-summary.json"); StateJson.Write(destination, new { passed = true, checks, synthetic = true, real_network_calls = 0 }); Console.WriteLine($"Notification smoke tests passed: {checks}.");
 }

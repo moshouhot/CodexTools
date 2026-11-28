@@ -7,7 +7,7 @@ namespace CodexTools.Notifications;
 public sealed class HookTrust(string home, string cliPath, string stateDirectory, string projectDirectory)
 {
     private static string Literal(string path) => "'" + Path.GetFullPath(path).Replace("'", "''") + "'";
-    public string Command => $"& {Literal(cliPath)} hook --state-dir {Literal(stateDirectory)} --codex-home {Literal(home)}";
+    public string Command => $"& {Literal(cliPath)} hook --state-dir {Literal(stateDirectory)} --codex-home {Literal(home)} | Write-Output";
     public async Task VerifyAsync(CancellationToken cancellation = default)
     {
         var candidates = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
