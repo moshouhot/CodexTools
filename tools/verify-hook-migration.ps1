@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $resultPath = Join-Path $root 'artifacts/hook-migration-result.json'
 $migration = Get-Content -LiteralPath $resultPath -Raw | ConvertFrom-Json
@@ -30,13 +30,30 @@ function Normalize-Config([string]$text) {
     }
     return ($out -join "`n")
 }
+function Replace-SectionTrustHash([string]$text, [string]$key, [string]$oldHash, [string]$newHash) {
+    $literalHeader = "[hooks.state.'$key']"
+    $escapedKey = $key.Replace('\', '\\').Replace('"', '\"')
+    $basicHeader = "[hooks.state.`"$escapedKey`"]"
+    $headerPattern = '(?m)^(?:' + [regex]::Escape($literalHeader) + '|' + [regex]::Escape($basicHeader) + ')\r?$'
+    $headers = [regex]::Matches($text, $headerPattern)
+    if ($headers.Count -ne 1) { throw "Expected trust section once for $key" }
+    $start = $headers[0].Index + $headers[0].Length
+    $next = [regex]::Match($text.Substring($start), '(?m)^\[')
+    $length = if ($next.Success) { $next.Index } else { $text.Length - $start }
+    $section = $text.Substring($start, $length)
+    $lines = [regex]::Matches($section, '(?m)^(?<prefix>[ \t]*trusted_hash[ \t]*=[ \t]*")(?<hash>[^"\r\n]+)(?<suffix>"[^\r\n]*\r?$)')
+    if ($lines.Count -ne 1 -or $lines[0].Groups['hash'].Value -ne $oldHash) { throw "Trust hash mismatch in section $key" }
+    $hashStart = $start + $lines[0].Groups['hash'].Index
+    return $text.Substring(0, $hashStart) + $newHash + $text.Substring($hashStart + $lines[0].Groups['hash'].Length)
+}
 $normalizedBefore = Normalize-Config $configBefore
 $normalizedAfter = Normalize-Config $configAfter
-if ($normalizedBefore.Replace($old[0].currentHash, $new[0].currentHash) -cne $normalizedAfter) { throw 'Global config changed beyond the approved trust hash and the known runtime-managed fields.' }
+$expectedNormalized = Replace-SectionTrustHash $normalizedBefore $migration.runtime_key $old[0].currentHash $new[0].currentHash
+if ($expectedNormalized -cne $normalizedAfter) { throw 'Global config changed beyond the approved trust hash and the known runtime-managed fields.' }
 if ($normalizedBefore -ceq $normalizedAfter) { throw 'Expected exactly one trust hash edit in config.toml; none found.' }
 $trustWriteOnlyTarget = $false
 $observedOther = @()
-if ($configBefore.Replace($old[0].currentHash, $new[0].currentHash) -ceq $configAfter) { $trustWriteOnlyTarget = $true }
+if ((Replace-SectionTrustHash $configBefore $migration.runtime_key $old[0].currentHash $new[0].currentHash) -ceq $configAfter) { $trustWriteOnlyTarget = $true }
 else { $observedOther += 'Codex runtime-managed fields also changed: [tui] screen_reader_detection_done added; SKY_CUA_NATIVE_PIPE_DIRECTORY value replaced; "gpt-6.1-sol" availability counter incremented.' }
 if ((Get-FileHash -LiteralPath $migration.hook_path).Hash -ne $migration.hook_after_sha256) { throw 'Migrated Hook file drifted.' }
 $state = 'F:\Nextcloud\project\codex相关插件\Codex Telegram Notifier\.state'
@@ -46,7 +63,7 @@ foreach ($property in $migration.state_files_preserved.PSObject.Properties) {
     if ((Get-FileHash -LiteralPath (Join-Path $state $property.Name)).Hash -ne $property.Value) { throw "Shared state changed: $($property.Name)" }
 }
 $cli = Join-Path $root 'CodexTools.exe'
-$status = ((& $cli status --state-dir $state --codex-home (Join-Path $env:USERPROFILE '.codex') --json) -join "`n") | ConvertFrom-Json
+$status = (& $cli status --state-dir $state --codex-home (Join-Path $env:USERPROFILE '.codex') --json | Out-String) | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or $status.status -ne 'ok' -or -not $status.credentials_ready -or $status.entry_mode.mode -ne 'notify') { throw 'Published C# CLI could not read the original notification configuration and DPAPI credentials.' }
 foreach ($property in $migration.state_files_preserved.PSObject.Properties) {
     if ((Get-FileHash -LiteralPath (Join-Path $state $property.Name)).Hash -ne $property.Value) { throw "Shared state changed after CLI readback: $($property.Name)" }

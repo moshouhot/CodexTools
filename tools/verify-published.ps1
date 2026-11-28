@@ -15,7 +15,7 @@ try {
     if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $output 'summary.json'))) { throw "Published GUI failed: $output" }
     $ui = Get-Content -LiteralPath (Join-Path $output 'summary.json') -Raw | ConvertFrom-Json
     if (-not $ui.passed -or $ui.network_calls -ne 0 -or $ui.binding_errors -ne 0) { throw 'Published UI readback failed.' }
-    $preview = & $exe test --state-dir (Join-Path $output 'cli') --codex-home (Join-Path $output 'home') --json
+    $preview = & $exe test --state-dir (Join-Path $output 'cli') --codex-home (Join-Path $output 'home') --json | Out-String
     if ($LASTEXITCODE -ne 0 -or ($preview | ConvertFrom-Json).status -ne 'prepared') { throw 'Published single-file CLI preview failed.' }
     if (@(Get-ChildItem -LiteralPath $directoryPath -File | Where-Object { $_.Extension -in @('.py','.pyc','.pyd') -or $_.Name -like 'python*' }).Count -ne 0) { throw 'Unexpected Python files in release.' }
     $manifest = Get-Content -LiteralPath (Join-Path $projectRoot 'artifacts/release-manifest.json') -Raw | ConvertFrom-Json

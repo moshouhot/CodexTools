@@ -7,7 +7,7 @@ $migration = Get-Content -LiteralPath $resultPath -Raw | ConvertFrom-Json
 if ($migration.status -ne 'configured_trust_pending') { throw 'Migration is not awaiting trust.' }
 $before = Get-Content -LiteralPath (Join-Path $root 'artifacts/hook-runtime-before.json') -Raw | ConvertFrom-Json
 $configured = Get-Content -LiteralPath (Join-Path $root 'artifacts/hook-runtime-configured.json') -Raw | ConvertFrom-Json
-$key = $migration.hook_path + ':stop:0:1'
+$key = if ($migration.PSObject.Properties['runtime_key'] -and $migration.runtime_key) { $migration.runtime_key } else { $migration.hook_path + ':stop:0:1' }
 $old = @($before.data.hooks | Where-Object key -eq $key)
 $new = @($configured.data.hooks | Where-Object key -eq $key)
 if ($old.Count -ne 1 -or $new.Count -ne 1 -or $old[0].trustStatus -ne 'trusted' -or $new[0].trustStatus -ne 'modified' -or -not $new[0].enabled) { throw 'Runtime identity is not uniquely verified.' }
@@ -17,8 +17,11 @@ $bytes = [IO.File]::ReadAllBytes($migration.config_path)
 $encoding = [Text.UTF8Encoding]::new($false, $true)
 $text = $encoding.GetString($bytes)
 if ([Convert]::ToBase64String($encoding.GetBytes($text)) -ne [Convert]::ToBase64String($bytes)) { throw 'Config encoding cannot be preserved.' }
-$header = "[hooks.state.'$key']"
-$headers = [regex]::Matches($text, '(?m)^' + [regex]::Escape($header) + '\r?$')
+$literalHeader = "[hooks.state.'$key']"
+$escapedKey = $key.Replace('\', '\\').Replace('"', '\"')
+$basicHeader = "[hooks.state.`"$escapedKey`"]"
+$headerPattern = '(?m)^(?:' + [regex]::Escape($literalHeader) + '|' + [regex]::Escape($basicHeader) + ')\r?$'
+$headers = [regex]::Matches($text, $headerPattern)
 if ($headers.Count -ne 1) { throw 'Trust section must already exist exactly once.' }
 $start = $headers[0].Index + $headers[0].Length
 $next = [regex]::Match($text.Substring($start), '(?m)^\[')
@@ -41,9 +44,9 @@ if ($readback -cne $updated) { throw 'Trust write readback differs.' }
 $restored = $readback.Substring(0, $hashStart) + $old[0].currentHash + $readback.Substring($hashStart + $new[0].currentHash.Length)
 if ($restored -cne $text) { throw 'Unrelated config text changed.' }
 $migration.status = 'configured_trust_written'
-$migration | Add-Member -NotePropertyName config_after_sha256 -NotePropertyValue (Get-FileHash -LiteralPath $migration.config_path -Algorithm SHA256).Hash
-$migration | Add-Member -NotePropertyName runtime_key -NotePropertyValue $key
-$migration | Add-Member -NotePropertyName runtime_current_hash -NotePropertyValue $new[0].currentHash
-$migration | Add-Member -NotePropertyName unrelated_config_preserved -NotePropertyValue $true
+$migration | Add-Member -Force -NotePropertyName config_after_sha256 -NotePropertyValue (Get-FileHash -LiteralPath $migration.config_path -Algorithm SHA256).Hash
+$migration | Add-Member -Force -NotePropertyName runtime_key -NotePropertyValue $key
+$migration | Add-Member -Force -NotePropertyName runtime_current_hash -NotePropertyValue $new[0].currentHash
+$migration | Add-Member -Force -NotePropertyName unrelated_config_preserved -NotePropertyValue $true
 $migration | ConvertTo-Json -Depth 15 | Set-Content -LiteralPath $resultPath -Encoding utf8
 Write-Output 'Actual runtime hash registered; all other global config text preserved.'

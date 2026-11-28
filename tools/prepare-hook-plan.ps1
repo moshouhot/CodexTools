@@ -1,4 +1,4 @@
-param([string]$StateDirectory = 'F:\Nextcloud\project\codex相关插件\Codex Telegram Notifier\.state', [string]$ReleaseDirectory = '.')
+﻿param([string]$StateDirectory = 'F:\Nextcloud\project\codex相关插件\Codex Telegram Notifier\.state', [string]$ReleaseDirectory = '.')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $exe = [IO.Path]::GetFullPath((Join-Path $projectRoot (Join-Path $ReleaseDirectory 'CodexTools.exe')))
@@ -17,7 +17,7 @@ for ($groupIndex = 0; $groupIndex -lt @($configuration.hooks.Stop).Count; $group
     }
 }
 if ($targets.Count -ne 1) { throw 'Existing Telegram / toolbox handler is not unique; inspect hooks before preparing a change.' }
-$json = & $exe hook-plan --state-dir $StateDirectory --codex-home $codexHomePath --json
+$json = & $exe hook-plan --state-dir $StateDirectory --codex-home $codexHomePath --json | Out-String
 if ($LASTEXITCODE -ne 0) { throw 'CLI preparation failed.' }
 $prepared = $json | ConvertFrom-Json
 $plan = [ordered]@{
