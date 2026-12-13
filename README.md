@@ -23,7 +23,8 @@
 - 深色半粗体为本机校准，浅色为同套餐账号的实测中位数；`--` 表示尚无可靠样本。每个窗口独立计算。以可计价区间的费用除以额度下降比例，至少下降 5 个百分点且消耗达到 $0.20 才计入；按下降幅度加权，取近 28 天内最多 12 个周期。
 - 后台增量读取用户目录下 `.codex/sessions` 和 `.codex/archived_sessions` 中的 Codex Desktop、T3 Code 等会话。需创建者账号和用户标识同时匹配，且逐笔套餐和周重置时间与工具箱记录一致。切换账号后续用旧会话、其他设备消耗、日志缺失、额度取整和模型组合变化都会影响估值。首次使用可能需要刷新额度并积累样本。
 - 每次刷新优先使用 24 小时内的本地价目表（包括 `.t3/userdata/usage-model-rates.json`）。过期后后台下载 [LiteLLM 公共价目表](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)，仅请求固定公共文件，不上传账号或会话。失败时沿用有效缓存或[内置参考价](https://developers.openai.com/api/docs/pricing)，缺价区间暂不计入，价格补齐后按最新价格重算保留的用量。新模型需匹配 OpenAI 模型名和支持的计价字段。
-- `%LOCALAPPDATA%\CodexAccountManager` 下的 `quota-estimates.json` 保存账号匹配标识、窗口、模型、Token 计数及读取位置，不保存对话和凭据；`usage-model-rates.json` 保存价目表。估算使用普通输入、缓存输入、缓存写入（按短期写入折算）和输出，按记录中的速度档位计价，未标明时按标准档。金额是 API 等值，不代表实际账单或订阅余额。
+- Fast（Priority）和未标明速度的记录按同一模型的 Standard 价格折算，不计 Fast 加价。刷新时会自动重算保留的历史用量、剩余等值和同套餐参考，无需清空缓存。实际额度下降比例仍以 Codex 返回的数据为准。
+- `%LOCALAPPDATA%\CodexAccountManager` 下的 `quota-estimates.json` 保存账号匹配标识、窗口、模型、Token 计数及读取位置，不保存对话和凭据；`usage-model-rates.json` 保存价目表。估算使用普通输入、缓存输入、缓存写入（按短期写入折算）和输出。金额是 API 等值，不代表实际账单或订阅余额。
 
 ## Telegram 数据与接入
 

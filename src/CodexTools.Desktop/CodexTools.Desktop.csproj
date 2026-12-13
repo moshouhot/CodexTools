@@ -4,7 +4,7 @@
          inherit redirected stdio pipes or attach to a parent console on demand. -->
     <OutputType>WinExe</OutputType><UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>disable</ImplicitUsings><ApplicationIcon>Assets/codex.ico</ApplicationIcon>
-    <ApplicationManifest>app.manifest</ApplicationManifest><Version>1.0.4</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest><Version>1.0.5</Version>
     <AssemblyName>CodexTools</AssemblyName>
     <StartupObject>CodexTools.Desktop.EntryPoint</StartupObject>
     <PublishSingleFile>true</PublishSingleFile>

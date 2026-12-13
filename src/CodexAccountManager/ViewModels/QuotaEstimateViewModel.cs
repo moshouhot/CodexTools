@@ -37,7 +37,8 @@ public sealed class QuotaEstimateViewModel : ObservableObject
                 lines.Add("待校准：需同一周期内可归属的本机用量，且额度至少下降 5 个百分点。");
             if (_estimate != null) lines.Add("价格来源：" + _estimate.Pricing);
             if (_estimate?.Note is { } note) lines.Add(note);
-            lines.Add("按本机用量折算 API 等值，非订阅余额。两个窗口不可相加。");
+            lines.Add("Fast 按 Standard 标准价折算，不计加价。");
+            lines.Add("API 等值不是订阅余额，两个窗口不可相加。");
             return string.Join("\n", lines);
         }
     }

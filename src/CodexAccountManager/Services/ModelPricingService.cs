@@ -80,8 +80,8 @@ internal sealed class ModelPricingService(AppPaths paths, HttpClient http)
             point.Written < 0 || point.Written > point.Input - point.Cached) return null;
         var tier = point.Tier switch
         {
-            "" or "standard" or "default" or "auto" => "",
-            "priority" or "fast" => "_priority",
+            // Normalize Fast at valuation time so existing usage history is repriced too.
+            "" or "standard" or "default" or "auto" or "priority" or "fast" => "",
             "ultrafast" => "_ultrafast",
             "flex" => "_flex",
             _ => null
@@ -111,12 +111,11 @@ internal sealed class ModelPricingService(AppPaths paths, HttpClient http)
             "gpt-6-luna" => 0.1m,
             _ => 0m
         };
-        if (unit == 0 || tier is not ("" or "_priority")) return null;
+        if (unit == 0 || tier != "") return null;
         builtin = true;
         var cacheUnit = name == "gpt-6-luna" ? 0.01m : unit / 20;
         var prompt = (point.Input - point.Cached - point.Written) * unit + point.Cached * cacheUnit +
             point.Written * unit * 1.25m;
-        return (prompt * (longInput ? 2 : 1) + point.Output * unit * (longInput ? 7.5m : 5m))
-            * (tier == "" ? 1 : 2) / 1_000_000;
+        return (prompt * (longInput ? 2 : 1) + point.Output * unit * (longInput ? 7.5m : 5m)) / 1_000_000;
     }
 }

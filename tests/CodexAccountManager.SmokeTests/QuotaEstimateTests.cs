@@ -73,14 +73,22 @@ internal static class QuotaEstimateTests
                         secondary = new { used_percent = weekly, window_minutes = 10080, resets_at = week } }
                 }
             }) + "\n";
+            static string Tier(string tier) => JsonSerializer.Serialize(new
+            {
+                type = "event_msg", payload = new { type = "thread_settings_applied",
+                    thread_settings = new { model = "gpt-test-new", service_tier = tier } }
+            }) + "\n";
             File.WriteAllText(file, """
                 {"type":"session_meta","payload":{"creator_account_id":"org","creator_user_id":"a"}}
                 {"type":"turn_context","payload":{"model":"gpt-test-new"}}
                 {"type":"response_item","payload":{"text":"do-not-retain"}}
-                """ + "\n" + Event(1, 10, 10, end) + Event(2, 20, 12, end + 1) + Event(2, 20, 12, end + 1));
+                """ + "\n" + Event(1, 10, 10, end) + Tier("priority") +
+                Event(2, 20, 12, end + 1) + Event(2, 20, 12, end + 1));
             var service = new QuotaEstimateService(paths, http);
             var results = await service.RefreshAsync(accounts, now, default);
             Check(handler.Count == 1 && results[a].Short == null && results[a].Note != null, "unknown model");
+            var history = await JsonStore.ReadAsync<CalibrationHistory>(Path.Combine(paths.DataRoot, "quota-estimates.json"));
+            Check(history!.Files.Values.Single().Points.Last().Tier == "priority", "retain raw Fast history");
             handler.Response = """
                 {"gpt-test-new":{"litellm_provider":"openai","input_cost_per_token":0.000004,
                 "cache_read_input_token_cost":0.000002,"output_cost_per_token":0.00001}}
@@ -89,14 +97,15 @@ internal static class QuotaEstimateTests
             Check(handler.Count == 2 && results[a].Short?.Full == 5 && results[a].Week == null,
                 "newly listed model should automatically reprice old observations");
             Check(results[b].Short is { Peer: true, Full: 5 } && results[c].Short == null, "same-plan reference");
-            var next = Event(3, 30, 15, end);
+            var next = Tier("default") + Event(3, 30, 15, end);
             File.AppendAllText(file, next[..^1]);
             results = await service.RefreshAsync(accounts, now.AddMinutes(32), default);
             Check(results[a].Week == null, "incomplete final record should not advance the committed cursor");
             File.AppendAllText(file, "\n" + Event(4, 50, 20, end + 500) + Event(5, 70, 40, end + 500));
             results = await new QuotaEstimateService(paths, http).RefreshAsync(accounts, now.AddHours(1), default);
             Check(handler.Count == 2 && results[a].Short is { Samples: 1, Full: 5 } && results[a].Week?.Full == 20 &&
-                results[b].Week is { Peer: true }, "restart, incremental append or account mismatch");
+                results[b].Short is { Peer: true, Full: 5 } && results[b].Week is { Peer: true, Full: 20 },
+                "mixed Fast and Standard history must use Standard prices after restart for both accounts");
             var vm = new QuotaEstimateViewModel();
             vm.Update(a, results[a]);
             Check(vm.ShortText == "$5.0/5h" && vm.WeekText == "$20.0/1w" &&
@@ -110,15 +119,21 @@ internal static class QuotaEstimateTests
             {
                 fetchedAtMs = now.AddDays(3).ToUnixTimeMilliseconds(),
                 document = new { future = new { litellm_provider = "openai", input_cost_per_token = 1e-6,
-                    output_cost_per_token = 1e-5, input_cost_per_token_priority = 2e-6,
+                    cache_read_input_token_cost = 5e-8, output_cost_per_token = 1e-5, input_cost_per_token_priority = 2e-6,
                     cache_read_input_token_cost_priority = 1e-7, output_cost_per_token_priority = 2e-5 } }
             }));
             var rates = new ModelPricingService(paths, http);
             await rates.UpdateAsync(now.AddDays(3), default);
             var sample = new UsagePoint(0, "team", 0, 0, 0, 0, "future", "priority", 100000, 50000, 0, 10000, 110000);
-            Check(handler.Count == 3 && rates.Cost(sample, out _) == .305m, "T3 priority price");
-            Check(rates.Cost(sample with { Model = "gpt-6.3-astra" }, out var builtin) == 1.64m && builtin,
-                "offline reference for a missing model");
+            Check(handler.Count == 3, "reuse T3 price cache");
+            foreach (var tier in new[] { "standard", "default", "", "priority", "fast" })
+            {
+                var point = sample with { Tier = tier };
+                Check(rates.Cost(point, out var cachedBuiltin) == .1525m && !cachedBuiltin,
+                    $"T3 Standard price for tier '{tier}' even when priority prices are available");
+                Check(rates.Cost(point with { Model = "gpt-6.3-astra" }, out var builtin) == .82m && builtin,
+                    $"offline Standard price for tier '{tier}'");
+            }
             var series = new QuotaEstimateService.Series();
             var at = now.ToUnixTimeMilliseconds();
             series.Add(at, reset, 50, 1, 300);
