@@ -178,6 +178,35 @@
                 <TextBlock Text="{Binding ResetCreditsText}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
               </Button>
             </Grid>
+            <WrapPanel Margin="0,7,0,0" ToolTip="{Binding Estimate.Details}" ToolTipService.ShowDuration="30000">
+              <TextBlock Text="满额预估" FontSize="12" Margin="0,0,10,0" Foreground="{StaticResource MutedBrush}" />
+              <TextBlock Text="{Binding Estimate.ShortText}" Margin="0,0,12,0" FontSize="12">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Estimate.ShortMeasured}" Value="True">
+                        <Setter Property="Foreground" Value="#344054" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+              <TextBlock Text="{Binding Estimate.WeekText}" FontSize="12">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Estimate.WeekMeasured}" Value="True">
+                        <Setter Property="Foreground" Value="#344054" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </WrapPanel>
           </StackPanel>
           <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,0" Text="{Binding RemainingText}" Foreground="{StaticResource MutedBrush}" Visibility="{Binding HasRateData, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
           <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="0,12,0,0" Text="{Binding ErrorText}" Foreground="#B42318" TextWrapping="Wrap" FontSize="12" Visibility="{Binding HasError, Converter={StaticResource BooleanToVisibilityConverter}}" />

@@ -9,10 +9,10 @@ public partial class UsageWindow : Window
 {
     private readonly UsageDetailsViewModel _viewModel;
 
-    public UsageWindow(AccountManager manager, string email)
+    public UsageWindow(AccountManager manager, string email, QuotaEstimateViewModel? estimate = null)
     {
         InitializeComponent();
-        _viewModel = new UsageDetailsViewModel(manager, email);
+        _viewModel = new UsageDetailsViewModel(manager, email, estimate);
         DataContext = _viewModel;
     }
 

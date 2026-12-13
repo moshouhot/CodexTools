@@ -108,6 +108,8 @@
                 <ItemsControl ItemsSource="{Binding Windows}" ItemTemplate="{StaticResource WindowTemplate}" Visibility="{Binding HasWindows, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 <TextBlock Text="暂无额度窗口数据" Foreground="{StaticResource UiMutedBrush}" FontSize="12" Margin="0,0,0,8" Visibility="{Binding HasWindows, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
 
+                <TextBlock Text="满额预估 · API 等值" FontSize="15" FontWeight="SemiBold" Margin="0,10,0,8" />
+                <TextBlock Text="{Binding Estimate.Details}" TextWrapping="Wrap" LineHeight="21" Foreground="{StaticResource UiMutedBrush}" />
                 <TextBlock Text="Token 汇总" FontSize="15" FontWeight="SemiBold" Margin="0,10,0,8" />
                 <ItemsControl ItemsSource="{Binding SummaryItems}" ItemTemplate="{StaticResource SummaryItemTemplate}" Visibility="{Binding HasSummaryItems, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -129,7 +131,7 @@
                 <Border Padding="12" Background="White" BorderBrush="{StaticResource UiBorderBrush}" BorderThickness="1" CornerRadius="7" Visibility="{Binding HasSpecialItems, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
                     <TextBlock Text="暂无特殊额度数据" Foreground="{StaticResource UiMutedBrush}" FontSize="12" />
                 </Border>
-                <TextBlock Margin="0,14,0,10" Foreground="{StaticResource UiMutedBrush}" FontSize="12" TextWrapping="Wrap" Text="仅显示 Codex app-server 实际返回的数据；未返回的字段不会推算。额度响应缓存 15 分钟，用量和 Reset Credits 响应通常缓存 6 小时，手动刷新至少间隔 60 秒。点击账号卡片的重置次数可查看和使用重置券，使用前会再次确认。" />
+                <TextBlock Margin="0,14,0,10" Foreground="{StaticResource UiMutedBrush}" FontSize="12" TextWrapping="Wrap" Text="额度百分比和 Token 汇总来自 Codex app-server。额度响应缓存 15 分钟，用量和 Reset Credits 响应通常缓存 6 小时，手动刷新至少间隔 60 秒。点击账号卡片的重置次数可查看和使用重置券，使用前会再次确认。" />
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

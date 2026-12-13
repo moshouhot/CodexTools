@@ -34,9 +34,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private int _automaticFailureCount;
     private bool _disposed;
 
-    public MainViewModel(AccountManager manager, IQuotaToastNotifier? toastNotifier = null)
+    private readonly Dictionary<string, QuotaEstimateViewModel> _estimates = new();
+    private readonly CancellationTokenSource _estimateLifetime = new();
+    private readonly QuotaEstimateService? _estimateService;
+    private bool _estimating;
+    private bool _estimatePending;
+    private DateTimeOffset _nextPriceCheck;
+
+    public MainViewModel(AccountManager manager, IQuotaToastNotifier? toastNotifier = null,
+        System.Net.Http.HttpClient? pricingClient = null)
     {
         _manager = manager;
+        if (pricingClient != null) _estimateService = new(manager.Paths, pricingClient);
         _toastNotifier = toastNotifier;
         _dispatcher = WpfApplication.Current.Dispatcher;
         _relativeTimeTimer = new DispatcherTimer
@@ -395,7 +404,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void OpenDetails(AccountCardViewModel card)
     {
         if (OwnerWindow is null) return;
-        var window = new UsageWindow(_manager, card.Email)
+        var window = new UsageWindow(_manager, card.Email, card.Estimate)
         {
             Owner = OwnerWindow,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -594,7 +603,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Accounts.Clear();
         foreach (var account in ordered)
         {
-            var card = new AccountCardViewModel(account);
+            if (!_estimates.TryGetValue(account.NormalizedEmail, out var estimate))
+                _estimates[account.NormalizedEmail] = estimate = new();
+            var card = new AccountCardViewModel(account, estimate);
             card.RefreshFrom(account, account.NormalizedEmail == current);
             card.SetRecoveryBlocked(_manager.RecoveryBlocked);
             card.DetailsRequested += (_, _) => OpenDetails(card);
@@ -619,6 +630,36 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(CanAbandonRecovery));
         OnPropertyChanged(nameof(CliDisplay));
         RaiseCommandStates();
+        RefreshEstimates();
+    }
+
+    // Coalesce refresh notifications. The account/installation gate never waits for a price download.
+    private async void RefreshEstimates()
+    {
+        if (_estimateService == null || _disposed) return;
+        _nextPriceCheck = DateTimeOffset.UtcNow.AddMinutes(30);
+        _estimatePending = true;
+        if (_estimating) return;
+        _estimating = true;
+        var ct = _estimateLifetime.Token;
+        try
+        {
+            while (_estimatePending && !ct.IsCancellationRequested)
+            {
+                _estimatePending = false;
+                var accounts = Accounts.Select(card => card.Account).ToArray();
+                var results = await Task.Run(() => _estimateService.RefreshAsync(accounts, DateTimeOffset.UtcNow, ct), ct);
+                if (_estimatePending || ct.IsCancellationRequested) continue;
+                foreach (var account in accounts)
+                    _estimates[account.NormalizedEmail].Update(account, results.GetValueOrDefault(account));
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            _manager.Logger.Error("更新 API 等值预估失败", ex);
+        }
+        finally { _estimating = false; }
     }
 
     private string? BuildNotice()
@@ -653,6 +694,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void OnRelativeTimeTimerTick(object? sender, EventArgs e)
     {
         if (_disposed) return;
+        if (_estimateService != null && DateTimeOffset.UtcNow >= _nextPriceCheck) RefreshEstimates();
         foreach (var card in Accounts)
             card.RefreshTimeDisplays();
     }
@@ -948,6 +990,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        _estimateLifetime.Cancel();
+        _estimateLifetime.Dispose();
         _relativeTimeTimer.Stop();
         _relativeTimeTimer.Tick -= OnRelativeTimeTimerTick;
         StopAutomaticRefreshTimer();

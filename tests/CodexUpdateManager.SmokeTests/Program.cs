@@ -325,6 +325,91 @@ internal static class Program
                 var message = InstallConfirmationService.BuildMessage(Current.Version, Target.Version, Current.ApplicationVersion, Target.ApplicationVersion);
                 Assert(message.Contains(Current.Version) && message.Contains(Target.Version) && message.Contains(Current.ApplicationVersion!) && message.Contains(Target.ApplicationVersion!), "Confirmation omitted a version.");
             }));
+            await Check("confirmation describes desktop-only, desktop+T3, and T3-only variants", () => Sync(() =>
+            {
+                var desktopOnly = InstallConfirmationService.BuildMessage(Current.Version, Target.Version, Current.ApplicationVersion, Target.ApplicationVersion, desktopRunning: true, staleT3SessionCount: 0);
+                var both = InstallConfirmationService.BuildMessage(Current.Version, Target.Version, Current.ApplicationVersion, Target.ApplicationVersion, desktopRunning: true, staleT3SessionCount: 1);
+                var t3Only = InstallConfirmationService.BuildMessage(Current.Version, Target.Version, Current.ApplicationVersion, Target.ApplicationVersion, desktopRunning: false, staleT3SessionCount: 1);
+                Assert(!desktopOnly.Contains("T3 Code"), "Desktop-only message unexpectedly mentioned T3");
+                Assert(both.Contains("Codex 正在运行") && both.Contains("T3 Code"), "Desktop+T3 message omitted either target");
+                Assert(t3Only.Contains("未运行") && t3Only.Contains("T3 Code"), "T3-only message failed");
+            }));
+            await Check("verified update with AutoRelaunch=true resets stale T3", async () =>
+            {
+                var t3 = new FakeT3Resetter { StaleCount = 1, Outcome = new(true, 1, [401]) };
+                using var f = new Fixture(Ready, t3);
+                f.Installer.Result = new(true, "完成", Target.Version);
+                f.Checker.Handler = count => Task.FromResult(count <= 2 ? Ready : UpdateCheckService.Evaluate(Target, [Target], Now));
+                await f.Vm.RefreshCommand.ExecuteAsync(null);
+                await f.Vm.InstallCommand.ExecuteAsync(null);
+                Assert(f.Confirmations == 1 && f.Installer.CloseConfirmed && t3.ResetCalls == 1 && f.Vm.LastInstallMessage.Contains("T3 Code"),
+                    "Verified update with AutoRelaunch=true did not reset T3");
+            });
+            await Check("verified update with AutoRelaunch=false also resets stale T3", async () =>
+            {
+                var t3 = new FakeT3Resetter { StaleCount = 1, Outcome = new(true, 1, [402]) };
+                using var f = new Fixture(Ready, t3);
+                f.Vm.AutoRelaunch = false;
+                f.Installer.Result = new(true, "完成", Target.Version);
+                f.Checker.Handler = count => Task.FromResult(count <= 2 ? Ready : UpdateCheckService.Evaluate(Target, [Target], Now));
+                await f.Vm.RefreshCommand.ExecuteAsync(null);
+                await f.Vm.InstallCommand.ExecuteAsync(null);
+                Assert(t3.ResetCalls == 1 && f.Vm.StatusTitle == "Codex 更新成功" && f.Vm.LastInstallMessage.Contains("T3 Code"),
+                    "Verified update with AutoRelaunch=false skipped T3 reset");
+            });
+            await Check("unchanged auth (stale=0) skips T3 prompt and reset", async () =>
+            {
+                var t3 = new FakeT3Resetter { StaleCount = 0 };
+                using var f = new Fixture(Ready, t3);
+                f.Processes.Running = false;
+                f.Installer.Result = new(true, "完成", Target.Version);
+                f.Checker.Handler = count => Task.FromResult(count <= 2 ? Ready : UpdateCheckService.Evaluate(Target, [Target], Now));
+                await f.Vm.RefreshCommand.ExecuteAsync(null);
+                await f.Vm.InstallCommand.ExecuteAsync(null);
+                Assert(f.Confirmations == 0 && t3.ResetCalls == 0, "Unchanged auth prompted or called T3 reset");
+            });
+            await Check("desktop not running with stale T3 confirms once without authorizing desktop shutdown", async () =>
+            {
+                var t3 = new FakeT3Resetter { StaleCount = 1, Outcome = new(true, 1, [403]) };
+                using var f = new Fixture(Ready, t3);
+                f.Processes.Running = false;
+                f.Installer.Result = new(true, "完成", Target.Version);
+                f.Checker.Handler = count => Task.FromResult(count <= 2 ? Ready : UpdateCheckService.Evaluate(Target, [Target], Now));
+                await f.Vm.RefreshCommand.ExecuteAsync(null);
+                await f.Vm.InstallCommand.ExecuteAsync(null);
+                Assert(f.Confirmations == 1 && f.Installer.Calls == 1 && !f.Installer.CloseConfirmed && t3.ResetCalls == 1,
+                    "T3-only update confirmation or close authorization boundary failed");
+            });
+            await Check("cancelled or failed update does not reset T3", async () =>
+            {
+                var t3 = new FakeT3Resetter { StaleCount = 1 };
+                using var cancelled = new Fixture(Ready, t3) { Confirm = false };
+                await cancelled.Vm.RefreshCommand.ExecuteAsync(null);
+                await cancelled.Vm.InstallCommand.ExecuteAsync(null);
+                Assert(t3.ResetCalls == 0, "Cancelled update reset T3");
+
+                using var failed = new Fixture(Ready, t3);
+                await failed.Vm.RefreshCommand.ExecuteAsync(null);
+                await failed.Vm.InstallCommand.ExecuteAsync(null);
+                Assert(t3.ResetCalls == 0, "Failed update reset T3");
+
+                using var readbackMismatch = new Fixture(Ready, t3);
+                readbackMismatch.Installer.Result = new(true, "完成", Target.Version);
+                await readbackMismatch.Vm.RefreshCommand.ExecuteAsync(null);
+                await readbackMismatch.Vm.InstallCommand.ExecuteAsync(null);
+                Assert(t3.ResetCalls == 0, "Unverified readback reset T3");
+            });
+            await Check("T3 reset failure keeps verified update success and reports warning", async () =>
+            {
+                var t3 = new FakeT3Resetter { StaleCount = 1, Outcome = new(false, 1, [], Warning: "fixture T3 failure") };
+                using var f = new Fixture(Ready, t3);
+                f.Installer.Result = new(true, "完成", Target.Version);
+                f.Checker.Handler = count => Task.FromResult(count <= 2 ? Ready : UpdateCheckService.Evaluate(Target, [Target], Now));
+                await f.Vm.RefreshCommand.ExecuteAsync(null);
+                await f.Vm.InstallCommand.ExecuteAsync(null);
+                Assert(f.Vm.StatusTitle == "Codex 更新成功" && f.Vm.LastInstallMessage.Contains("fixture T3 failure"),
+                    "T3 failure erased verified update success or warning");
+            });
             foreach (var scenario in InstallerScriptFixtures.Scenarios)
                 await Check("installer script " + scenario, () => InstallerScriptFixtures.RunAsync(scenario));
             Console.WriteLine($"Passed {passed} offline update checks; no real AppX installation, UAC, Codex shutdown, global settings writes or network.");
@@ -363,6 +448,18 @@ internal static class Program
         public Task<CodexRuntimeState> IsRunningAsync(CodexPackageInfo package, CancellationToken cancellationToken = default) =>
             Fail ? throw new InvalidOperationException("fixture process lookup failure") : Task.FromResult(Indeterminate ? CodexRuntimeState.Indeterminate : Running ? CodexRuntimeState.Running : CodexRuntimeState.NotRunning);
     }
+    private sealed class FakeT3Resetter : IT3CodexSessionResetter
+    {
+        public int StaleCount;
+        public int ResetCalls;
+        public T3SessionResetOutcome Outcome = new(true, 0, []);
+        public Task<int> CountStaleSessionsAsync(CancellationToken cancellationToken = default) => Task.FromResult(StaleCount);
+        public Task<T3SessionResetOutcome> ResetStaleSessionsAsync(CancellationToken cancellationToken = default)
+        {
+            ResetCalls++;
+            return Task.FromResult(Outcome);
+        }
+    }
     private sealed class Fixture : IDisposable
     {
         private readonly string root = Path.Combine(Path.GetTempPath(), "codex-update-smoke-" + Guid.NewGuid().ToString("N"));
@@ -372,10 +469,10 @@ internal static class Program
         public readonly MainViewModel Vm;
         public bool Confirm = true;
         public int Confirmations;
-        public Fixture(UpdateCheckResult result)
+        public Fixture(UpdateCheckResult result, IT3CodexSessionResetter? t3Resetter = null)
         {
             Checker = new FakeCheck { Handler = _ => Task.FromResult(result) };
-            Vm = new MainViewModel(Checker, Installer, new InstallConfirmationService { ConfirmOverride = (_, _) => { Confirmations++; return Confirm; } }, new UpdateDiagnosticLog(root), Processes);
+            Vm = new MainViewModel(Checker, Installer, new InstallConfirmationService { ConfirmOverride = (_, _) => { Confirmations++; return Confirm; } }, new UpdateDiagnosticLog(root), Processes, t3Resetter);
         }
         public void Dispose() { if (Directory.Exists(root)) Directory.Delete(root, recursive: true); }
     }

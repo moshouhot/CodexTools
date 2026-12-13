@@ -27,6 +27,8 @@ public partial class ShellWindow : Window
     private readonly CancellationTokenSource closing = new();
     private readonly CodexUpdateManager.Services.TrayStateService updateState = new();
     private readonly CodexAccountManager.ModulePage accountPage;
+    private readonly T3AuthChangeTracker t3AuthTracker;
+    private readonly T3CodexSessionRestarter t3Restarter;
     private CodexTelegramNotifier.ModulePage telegramPage;
     private readonly string home;
     private readonly Action exit;
@@ -50,7 +52,14 @@ public partial class ShellWindow : Window
         InitializeComponent(); this.manager = manager; this.logger = logger; this.startup = startup; this.settings = settings;
         this.home = home; this.exit = exit; this.smoke = smoke;
         http = new HttpClientHolder(httpHandler);
-        Accounts = new AccountViewModel(manager, new ForwardToast(this)) { OwnerWindow = this };
+        var t3StatePath = smoke
+            ? Path.Combine(Path.GetDirectoryName(settings.TelegramStateDirectory) ?? home, "t3-auth-state.json")
+            : HostSettings.T3AuthStateFilePath;
+        t3AuthTracker = new T3AuthChangeTracker(manager.Paths.AuthFile, t3StatePath, logger);
+        this.manager.AuthFileReplaced += OnAuthFileReplaced;
+        this.manager.AccountsChanged += OnAccountsChangedForT3;
+        t3Restarter = new T3CodexSessionRestarter(() => t3AuthTracker.ObserveCurrentAuth());
+        Accounts = new AccountViewModel(manager, new ForwardToast(this), smoke ? null : http.Client) { OwnerWindow = this };
         accountPage = new CodexAccountManager.ModulePage { DataContext = Accounts, RestartRequested = () => _ = RestartAsync() };
         UpdateConfirmation = new CodexUpdateManager.Services.InstallConfirmationService
         {
@@ -59,7 +68,7 @@ public partial class ShellWindow : Window
         var updateLog = new CodexUpdateManager.Core.Services.UpdateDiagnosticLog(smoke ? Path.Combine(home, "update-logs") : null);
         Updates = new UpdateViewModel(new CodexUpdateManager.Core.Services.UpdateCheckService(new(), new()),
             new CodexUpdateManager.Services.SelfElevatingInstallLauncher(updateLog) { AcquireHostOperation = AcquireHostOperationAsync },
-            UpdateConfirmation, updateLog);
+            UpdateConfirmation, updateLog, t3Resetter: new ShellT3SessionResetter(this));
         Updates.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Updates.HasUpdate)) UpdateBadge.Visibility = Updates.HasUpdate ? Visibility.Visible : Visibility.Collapsed; };
         Telegram = CreateTelegram(settings.TelegramStateDirectory); telegramPage = new(Telegram);
         AddPage("accounts", accountPage); AddPage("updates", new CodexUpdateManager.ModulePage { DataContext = Updates });
@@ -96,6 +105,7 @@ public partial class ShellWindow : Window
         {
             await manager.InitializeForHostAsync(startup.IsEnabled, closing.Token);
             if (exiting) return;
+            t3AuthTracker.ObserveCurrentAuth();
             scheduler = new AutoResetCreditsScheduler(manager);
             scheduler.UseCompleted += OnAutomaticResetCompleted;
             SystemEvents.PowerModeChanged += PowerModeChanged;
@@ -179,35 +189,88 @@ public partial class ShellWindow : Window
         try
         {
             using var lease = await AcquireHostOperationAsync(closing.Token);
+            var activeT3Restarter = settings.ResetT3CodexOnRestart ? t3Restarter : null;
             var result = await Task.Run(() => CodexDesktopRestarter.Restart(
-                () => Dispatcher.Invoke(ConfirmRestart),
+                context => Dispatcher.Invoke(() => ConfirmRestart(context)),
+                activeT3Restarter,
                 message => logger.Info(message), closing.Token));
             if (!exiting && !result.Success && (!result.Cancelled || result.OutcomeUnknown))
-                Dialog.Show(this, result.Message, result.OutcomeUnknown ? "Codex 启动状态待确认" : "启动 / 重启 Codex", MessageBoxButton.OK, MessageBoxImage.Warning);
+            {
+                var message = string.IsNullOrWhiteSpace(result.T3Warning)
+                    ? result.Message
+                    : $"{result.Message}\n\n另外，重置 T3 Code 的 Codex 会话未完成：{result.T3Warning}";
+                Dialog.Show(this, message, result.OutcomeUnknown ? "Codex 启动状态待确认" : "启动 / 重启 Codex", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            else if (!exiting && result.Success && !string.IsNullOrWhiteSpace(result.T3Warning))
+            {
+                Dialog.Show(this, "Codex 已重启，但重置 T3 Code 的 Codex 会话未完成：\n" + result.T3Warning, "重置 T3 Code 会话", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
         catch (Exception ex) { logger.Error("重启失败", ex); if (!exiting) Dialog.Show(this, SafeLogger.Redact(ex.Message), "重启失败", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
-    internal bool ConfirmRestart()
+    internal bool ConfirmRestart() => ConfirmRestart(new(true, 0));
+    internal bool ConfirmRestart(CodexRestartConfirmationContext context)
     {
         if (exiting) return false;
         // A tray-originated confirmation also needs a visible owner.
         ShowPage();
         HostStatus.Text = "等待重启确认，请在弹窗中选择“是”或“否”";
-        logger.Info("重启确认框已显示，等待用户选择；再次打开工具箱将激活确认框。");
-        var confirmed = Dialog.Show(this, "Codex 正在运行。确定关闭并重新打开吗？正在执行的任务会中断。", "重启 Codex",
+        logger.Info($"重启确认框已显示，等待用户选择；desktop_running={context.DesktopRunning}; stale_t3={context.StaleT3SessionCount}; 再次打开工具箱将激活确认框。");
+        var prompt = (context.DesktopRunning, context.StaleT3SessionCount > 0) switch
+        {
+            (true, true) => "Codex 正在运行，且检测到认证已更换。确定关闭并重新打开吗？正在执行的任务会中断。\n\n同时将重置 T3 Code 后台缓存的 Codex 会话（不会关闭 T3 窗口），正在执行的 T3 Codex 任务会中断。",
+            (false, true) => "检测到认证已更换且 T3 Code 后台仍在使用旧账号的 Codex 会话。\n\n确定重置 T3 Code 的 Codex 会话并启动 Codex 吗？（不会关闭 T3 窗口，正在执行的 T3 Codex 任务会中断。）",
+            _ => "Codex 正在运行。确定关闭并重新打开吗？正在执行的任务会中断。",
+        };
+        var confirmed = Dialog.Show(this, prompt, "重启 Codex",
             MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
         logger.Info($"重启确认框已关闭；confirmed={confirmed}; exiting={exiting}");
         if (!exiting) HostStatus.Text = "正在执行 Codex 操作，账号写操作暂停";
         return !exiting && confirmed;
     }
+    private void OnAuthFileReplaced(byte[] authBytes)
+    {
+        try { t3AuthTracker.RecordExplicitAuthReplaced(authBytes); }
+        catch (Exception ex) { logger.Error("记录认证变更时间失败", ex); }
+    }
+    private void OnAccountsChangedForT3(object? sender, EventArgs e)
+    {
+        try { t3AuthTracker.ObserveCurrentAuth(); }
+        catch (Exception ex) { logger.Error("同步认证变更状态失败", ex); }
+    }
     private FrameworkElement CreateSettingsPage()
     {
         var stack = new StackPanel { Margin = new Thickness(28), MaxWidth = 800, HorizontalAlignment = HorizontalAlignment.Left };
         stack.Children.Add(new TextBlock { Text = "设置", FontSize = 24, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 22) });
-        var start = new CheckBox { Content = "登录 Windows 后静默驻留托盘", IsChecked = !smoke && startup.IsEnabled, Margin = new Thickness(0, 0, 0, 20) };
+        var start = new CheckBox { Content = "登录 Windows 后静默驻留托盘", IsChecked = !smoke && startup.IsEnabled, Margin = new Thickness(0, 0, 0, 12) };
         start.Click += async (_, _) => { if (smoke) return; try { await manager.SetStartWithWindowsAsync(start.IsChecked == true, closing.Token); start.IsChecked = startup.IsEnabled; } catch (Exception ex) { start.IsChecked = startup.IsEnabled; Dialog.Show(ex.Message, "开机自启", MessageBoxButton.OK, MessageBoxImage.Warning); } };
         start.IsVisibleChanged += (_, _) => { if (start.IsVisible && !smoke) start.IsChecked = startup.IsEnabled; };
         stack.Children.Add(start);
+        var resetT3 = new CheckBox
+        {
+            Content = new TextBlock
+            {
+                Text = "重启或更新 Codex 时同步重置 T3 Code 的 Codex 后台会话（仅更换认证后生效，不关闭 T3 窗口）",
+                TextWrapping = TextWrapping.Wrap,
+            },
+            IsChecked = settings.ResetT3CodexOnRestart,
+            Margin = new Thickness(0, 0, 0, 20),
+        };
+        resetT3.Click += (_, _) =>
+        {
+            var previous = settings.ResetT3CodexOnRestart;
+            var next = resetT3.IsChecked == true;
+            if (smoke) { settings.ResetT3CodexOnRestart = next; return; }
+            try { settings.ResetT3CodexOnRestart = next; settings.Save(); }
+            catch (Exception ex)
+            {
+                settings.ResetT3CodexOnRestart = previous;
+                resetT3.IsChecked = previous;
+                Dialog.Show(this, SafeLogger.Redact(ex.Message), "保存设置", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        };
+        resetT3.IsVisibleChanged += (_, _) => { if (resetT3.IsVisible && !smoke) resetT3.IsChecked = settings.ResetT3CodexOnRestart; };
+        stack.Children.Add(resetT3);
         var accountSettings = new Button { Content = "账号与临期重置券设置", Style = (Style)FindResource("CommonButton"), HorizontalAlignment = HorizontalAlignment.Left };
         accountSettings.Click += (_, _) => Accounts.SettingsCommand.Execute(null); stack.Children.Add(accountSettings);
         stack.Children.Add(new TextBlock { Text = "Telegram 数据目录", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 28, 0, 8) });
@@ -250,6 +313,8 @@ public partial class ShellWindow : Window
         foreach (var dialog in OwnedWindows.OfType<Dialog>().ToArray()) dialog.Close();
         IsEnabled = false; tray?.Dispose(); tray = null;
         if (scheduler is not null) scheduler.UseCompleted -= OnAutomaticResetCompleted;
+        manager.AuthFileReplaced -= OnAuthFileReplaced;
+        manager.AccountsChanged -= OnAccountsChangedForT3;
         Accounts.CancelOperations(); telegramPage.Dispose(); SystemEvents.PowerModeChanged -= PowerModeChanged;
         if (scheduler is not null) await scheduler.StopAsync();
         await manager.WaitForResetCreditOperationAsync();
@@ -257,6 +322,35 @@ public partial class ShellWindow : Window
         if (Updates.InstallCommand.ExecutionTask is { } install) await install;
         using (await manager.AcquireHostOperationAsync()) { }
         scheduler?.Dispose(); Accounts.Dispose(); http.Dispose(); AllowClose = true;
+    }
+    private sealed class ShellT3SessionResetter(ShellWindow window) : CodexUpdateManager.Core.Services.IT3CodexSessionResetter
+    {
+        public Task<int> CountStaleSessionsAsync(CancellationToken cancellationToken = default)
+        {
+            if (window.smoke || !window.settings.ResetT3CodexOnRestart)
+                return Task.FromResult(0);
+            return Task.Run(() => window.t3Restarter.CountStaleSessions(
+                (phase, message) => window.logger.Info($"T3 更新预检 phase={phase}; {message}"),
+                cancellationToken), cancellationToken);
+        }
+
+        public Task<CodexUpdateManager.Core.Services.T3SessionResetOutcome> ResetStaleSessionsAsync(CancellationToken cancellationToken = default)
+        {
+            if (window.smoke || !window.settings.ResetT3CodexOnRestart)
+                return Task.FromResult(new CodexUpdateManager.Core.Services.T3SessionResetOutcome(true, 0, [], SkipReason: "disabled"));
+            return Task.Run(() =>
+            {
+                var result = window.t3Restarter.ResetStale(
+                    (phase, message) => window.logger.Info($"T3 更新重置 phase={phase}; {message}"),
+                    cancellationToken);
+                return new CodexUpdateManager.Core.Services.T3SessionResetOutcome(
+                    result.Success,
+                    result.TerminatedPids.Count > 0 ? result.MatchedCount : 0,
+                    result.TerminatedPids,
+                    result.Warning,
+                    result.SkipReason);
+            }, cancellationToken);
+        }
     }
     private sealed class HostLease(IDisposable lease, Action release) : IDisposable
     {

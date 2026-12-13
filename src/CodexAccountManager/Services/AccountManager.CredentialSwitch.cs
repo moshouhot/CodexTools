@@ -78,6 +78,7 @@ public sealed partial class AccountManager
             _currentAuthError = null;
             target.Health = AccountHealth.Ready;
             target.LastError = null;
+            AuthFileReplaced?.Invoke(targetBytes);
             RaiseAccountsChanged();
             return new(true, clean ? "凭据已应用。新启动的 Codex 将使用它；已运行的会话可能仍使用原凭据。"
                 : "凭据已应用，但事务清理失败，后续切换仍锁定。");

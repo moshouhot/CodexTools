@@ -45,6 +45,27 @@ public static class ShellSmoke
         using var bindingErrors = new BindingErrors();
         PresentationTraceSources.DataBindingSource.Listeners.Add(bindingErrors); PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
         await window.InitializeModulesAsync(background: true);
+        var now = DateTimeOffset.UtcNow;
+        foreach (var card in window.Accounts.Accounts)
+        {
+            var peer = !card.IsCurrent;
+            card.Account.Cache = new AccountCache
+            {
+                Email = card.Email, RateLimitsUpdatedUtc = now, UsageUpdatedUtc = now, Usage = new(),
+                ResetCreditsUpdatedUtc = now,
+                RateLimits = new RateLimitResponse
+                {
+                    RateLimits = new RateLimitSnapshot
+                    {
+                        LimitId = "codex", PlanType = card.Account.PlanType,
+                        Primary = new() { UsedPercent = 28, WindowDurationMins = 300, ResetsAt = now.AddHours(2.6).ToUnixTimeSeconds() },
+                        Secondary = new() { UsedPercent = 55, WindowDurationMins = 10080, ResetsAt = now.AddDays(3.5).ToUnixTimeSeconds() }
+                    }
+                }
+            };
+            card.RefreshFrom(card.Account, card.IsCurrent);
+            card.Estimate.Update(card.Account, new(new(30, 3, now, peer), peer ? null : new(120, 2, now), "LiteLLM 缓存"));
+        }
         window.Updates.CurrentVersion = "26.1001.8.0"; window.Updates.TargetVersion = "26.1004.4.0"; window.Updates.HasUpdate = true;
         window.Updates.CurrentAppVersion = "26.1001.51308"; window.Updates.TargetAppVersion = "26.1004.52244";
         window.Updates.TargetState = "Ok"; window.Updates.IsUpdateReady = true; window.Updates.CanAttemptUpdate = true;
@@ -53,6 +74,10 @@ public static class ShellSmoke
         void Assert(bool value, string name) { if (!value) throw new InvalidOperationException(name); }
         Assert(window.Accounts.Accounts.Count == 2 && !manager.Settings.AutoResetCreditsEnabled, "synthetic account startup failed");
         Assert(registration.Calls == 0, "initialization changed startup registration");
+        Assert(settings.ResetT3CodexOnRestart, "T3 reset setting must default to true");
+        var legacySettings = JsonSerializer.Deserialize<HostSettings>("{\"last_page\":\"accounts\",\"telegram_state_directory\":\"C:\\\\demo\"}", StateJson.Options);
+        Assert(legacySettings is not null && legacySettings.ResetT3CodexOnRestart, "legacy host settings did not default ResetT3CodexOnRestart to true");
+        Assert(File.Exists(Path.Combine(root, "t3-auth-state.json")), "isolated t3-auth-state.json was not written under smoke root");
         var productVersion = typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
         Assert(AppIdentity.Version == productVersion && window.Title == "Codex 工具箱 v" + productVersion, "window version differs from assembly metadata");
         var versionLabel = (System.Windows.Controls.TextBlock)window.FindName("VersionLabel");
@@ -63,6 +88,23 @@ public static class ShellSmoke
             Assert(window.CurrentPage == page, "navigation failed: " + page);
             if (page == "telegram") { await window.Telegram.RunAsync(new { action = "snapshot" }); Assert(window.Telegram.VisibleThreads.Count == 1 && window.Telegram.VisibleThreads[0].Selected, "Telegram fixture failed"); }
             foreach (var scale in new[] { 1.0, 1.5 }) Capture(window, Path.Combine(output, $"{page}-{scale:0.0}.png"), scale);
+            if (page == "accounts")
+            {
+                var width = window.Width;
+                window.Width = window.MinWidth;
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                Capture(window, Path.Combine(output, "accounts-narrow.png"), 1);
+                window.Width = width;
+                var current = window.Accounts.Accounts.Single(c => c.IsCurrent);
+                var details = new CodexAccountManager.Views.UsageWindow(manager, current.Email, current.Estimate) { Owner = window };
+                try
+                {
+                    details.Show();
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                    Capture(details, Path.Combine(output, "quota-details.png"), 1);
+                }
+                finally { details.Close(); }
+            }
         }
         window.SelectPage("updates");
         Assert(window.Updates.CanInstall && window.Updates.CurrentAppVersion != window.Updates.CurrentVersion, "dual version ready state failed");
@@ -174,7 +216,11 @@ public static class ShellSmoke
     }
     private static void Capture(Window window, string path, double scale)
     {
-        var root = (FrameworkElement)window.Content; root.UpdateLayout();
+        // Include the window background and outer padding for the details view.
+        var root = window is CodexAccountManager.Views.UsageWindow
+            ? (FrameworkElement)VisualTreeHelper.GetChild(window, 0)
+            : (FrameworkElement)window.Content;
+        root.UpdateLayout();
         var bitmap = new RenderTargetBitmap((int)Math.Ceiling(root.ActualWidth * scale), (int)Math.Ceiling(root.ActualHeight * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
         bitmap.Render(root); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap)); using var file = File.Create(path); encoder.Save(file);
     }

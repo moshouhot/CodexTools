@@ -8,14 +8,16 @@ public sealed class HostSettings
 {
     public string LastPage { get; set; } = "accounts";
     public string TelegramStateDirectory { get; set; } = NotificationPaths.DefaultState;
+    public bool ResetT3CodexOnRestart { get; set; } = true;
     public static string FilePath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CodexTools", "settings.json");
+    public static string T3AuthStateFilePath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CodexTools", "t3-auth-state.json");
     public static HostSettings Load()
     {
         if (!File.Exists(FilePath)) return new();
         try { return System.Text.Json.JsonSerializer.Deserialize<HostSettings>(File.ReadAllText(FilePath), StateJson.Options) ?? new(); }
         catch { return new(); }
     }
-    public void Save() => StateJson.Write(FilePath, new { LastPage, TelegramStateDirectory });
+    public void Save() => StateJson.Write(FilePath, new { LastPage, TelegramStateDirectory, ResetT3CodexOnRestart });
 }
 
 public sealed class HostStartupRegistration(string? valueName = null, string? executable = null) : IStartupRegistration

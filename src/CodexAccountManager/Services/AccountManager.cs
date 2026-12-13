@@ -105,6 +105,7 @@ public sealed partial class AccountManager : IDisposable
     }
 
     public event EventHandler? AccountsChanged;
+    public event Action<byte[]>? AuthFileReplaced;
 
     public AppPaths Paths => _paths;
     public SafeLogger Logger => _logger;
@@ -1082,6 +1083,7 @@ public sealed partial class AccountManager : IDisposable
                 });
 
             var tempPath = Path.Combine(_paths.CodexHome, $".auth.json.recovery-{Guid.NewGuid():N}.tmp");
+            byte[] restoredBytes;
             try
             {
                 await WriteFlushedFileAsync(tempPath, previousBytes, cancellationToken);
@@ -1089,7 +1091,7 @@ public sealed partial class AccountManager : IDisposable
                 if (!tempInfo.IsChatGpt || tempInfo.NormalizedEmail != previousEmail)
                     throw new AuthDataException("恢复临时文件校验失败。");
                 AtomicFile.ReplaceExistingFile(tempPath, _paths.AuthFile);
-                var restoredBytes = await File.ReadAllBytesAsync(_paths.AuthFile, cancellationToken);
+                restoredBytes = await File.ReadAllBytesAsync(_paths.AuthFile, cancellationToken);
                 if (Fingerprint(restoredBytes) != restoreFingerprint)
                     throw new AuthDataException("恢复后读回校验失败。");
             }
@@ -1120,6 +1122,7 @@ public sealed partial class AccountManager : IDisposable
 
             _recoveryNotice = null;
             await SyncCurrentAuthCoreAsync(cancellationToken);
+            AuthFileReplaced?.Invoke(restoredBytes);
             RaiseAccountsChanged();
             return $"已安全恢复切换前账号：{previousInfo.Email}。";
         }

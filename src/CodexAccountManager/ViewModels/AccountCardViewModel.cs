@@ -16,7 +16,10 @@ public sealed class AccountCardViewModel : ObservableObject {
     private bool _credentialOperationsBlocked;
     private CredentialCandidate? _selectedCandidate;
 
-    public AccountCardViewModel(AccountRecord account) {
+    public QuotaEstimateViewModel Estimate { get; }
+
+    public AccountCardViewModel(AccountRecord account, QuotaEstimateViewModel? estimate = null) {
+        Estimate = estimate ?? new();
         _account = account;
         RateLimitWindows = [];
         DetailsCommand = new RelayCommand(() => DetailsRequested?.Invoke(this, EventArgs.Empty));

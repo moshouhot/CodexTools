@@ -16,8 +16,11 @@ public sealed class UsageDetailsViewModel : ObservableObject
     private string _planText = "套餐未知";
     private bool _hasQuotaRestriction;
 
-    public UsageDetailsViewModel(AccountManager manager, string email)
+    public QuotaEstimateViewModel Estimate { get; }
+
+    public UsageDetailsViewModel(AccountManager manager, string email, QuotaEstimateViewModel? estimate = null)
     {
+        Estimate = estimate ?? new();
         _manager = manager;
         _email = email;
         RefreshCommand = new AsyncRelayCommand(() => LoadAsync(force: true), () => !IsLoading);

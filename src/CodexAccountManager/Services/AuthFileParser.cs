@@ -54,20 +54,134 @@ public sealed class AuthFileParser
 
     public string? GetAccountId(ReadOnlySpan<byte> bytes)
     {
+        if (bytes.IsEmpty) return null;
+
         try
         {
             using var document = JsonDocument.Parse(bytes.ToArray());
-            var tokens = GetObject(document.RootElement, "tokens");
-            if (tokens is { } tokenObject && GetString(tokenObject, "account_id") is { Length: > 0 } accountId)
-                return accountId;
-            if (TryReadJwtPayload(GetAccessToken(bytes), out var payload))
-                return GetNestedString(payload, "https://api.openai.com/auth", "chatgpt_account_id");
-            return null;
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return null;
+            return GetAccountId(root, GetObject(root, "tokens"));
         }
         catch (JsonException)
         {
             return null;
         }
+    }
+
+    public string? GetUserId(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.IsEmpty) return null;
+
+        try
+        {
+            using var document = JsonDocument.Parse(bytes.ToArray());
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return null;
+            return GetUserId(root, GetObject(root, "tokens"));
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    public string ComputeAuthIdentityHash(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.IsEmpty) return "empty";
+
+        try
+        {
+            using var document = JsonDocument.Parse(bytes.ToArray());
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+                return "raw:" + ComputeFingerprint(bytes);
+
+            var authMode = (GetString(root, "auth_mode") ?? GetString(root, "authMode") ?? string.Empty)
+                .Trim()
+                .ToLowerInvariant();
+            var tokens = GetObject(root, "tokens");
+            var email = (ExtractEmail(root, tokens) ?? string.Empty).Trim().ToLowerInvariant();
+            var userId = (GetUserId(root, tokens) ?? string.Empty).Trim();
+            var accountId = (GetAccountId(root, tokens) ?? string.Empty).Trim();
+
+            if (authMode is "" or "chatgpt" && (!string.IsNullOrEmpty(email) || !string.IsNullOrEmpty(userId)))
+            {
+                return "id:" + ComputeFingerprint(Encoding.UTF8.GetBytes($"chatgpt|{email}|{userId}|{accountId}"));
+            }
+
+            return "raw:" + ComputeFingerprint(bytes);
+        }
+        catch (Exception ex) when (ex is JsonException or FormatException or ArgumentException or DecoderFallbackException)
+        {
+            return "raw:" + ComputeFingerprint(bytes);
+        }
+    }
+
+    private static string? GetAccountId(JsonElement root, JsonElement? tokens)
+    {
+        if (tokens is { } tokenObject)
+        {
+            var accountId = GetString(tokenObject, "account_id") ?? GetString(tokenObject, "accountId");
+            if (!string.IsNullOrWhiteSpace(accountId)) return accountId;
+            if (TryReadJwtPayload(GetString(tokenObject, "id_token"), out var idPayload) &&
+                GetNestedString(idPayload, "https://api.openai.com/auth", "chatgpt_account_id") is { Length: > 0 } idAccountId)
+            {
+                return idAccountId;
+            }
+            var accessToken = GetString(tokenObject, "access_token") ?? GetString(tokenObject, "accessToken");
+            if (TryReadJwtPayload(accessToken, out var accessPayload) &&
+                GetNestedString(accessPayload, "https://api.openai.com/auth", "chatgpt_account_id") is { Length: > 0 } accessAccountId)
+            {
+                return accessAccountId;
+            }
+        }
+        else
+        {
+            var accessToken = GetString(root, "access_token") ?? GetString(root, "accessToken");
+            if (TryReadJwtPayload(accessToken, out var accessPayload))
+                return GetNestedString(accessPayload, "https://api.openai.com/auth", "chatgpt_account_id");
+        }
+        return null;
+    }
+
+    private static string? GetUserId(JsonElement root, JsonElement? tokens)
+    {
+        if (tokens is { } tokenObject)
+        {
+            if (TryReadJwtPayload(GetString(tokenObject, "id_token"), out var idPayload) &&
+                GetNestedString(idPayload, "https://api.openai.com/auth", "chatgpt_user_id") is { Length: > 0 } idUserId)
+            {
+                return idUserId;
+            }
+            var accessToken = GetString(tokenObject, "access_token") ?? GetString(tokenObject, "accessToken");
+            if (TryReadJwtPayload(accessToken, out var accessPayload) &&
+                GetNestedString(accessPayload, "https://api.openai.com/auth", "chatgpt_user_id") is { Length: > 0 } accessUserId)
+            {
+                return accessUserId;
+            }
+            var tokenUserId = GetString(tokenObject, "user_id") ?? GetString(tokenObject, "userId");
+            if (!string.IsNullOrWhiteSpace(tokenUserId)) return tokenUserId;
+        }
+        return GetString(root, "user_id") ?? GetString(root, "userId");
+    }
+
+    private static string? ExtractEmail(JsonElement root, JsonElement? tokens)
+    {
+        var email = GetString(root, "email")
+            ?? (tokens.HasValue ? GetString(tokens.Value, "email") : null);
+
+        if (tokens.HasValue)
+        {
+            if (email is null && TryReadJwtPayload(GetString(tokens.Value, "id_token"), out var idPayload))
+                email = GetString(idPayload, "email");
+
+            var accessToken = GetString(tokens.Value, "access_token") ?? GetString(tokens.Value, "accessToken");
+            if (email is null && TryReadJwtPayload(accessToken, out var accessPayload))
+                email = GetNestedString(accessPayload, "https://api.openai.com/profile", "email");
+        }
+
+        return email ?? GetNestedString(root, "account", "email");
     }
 
     public AuthFileInfo ParseBytes(ReadOnlySpan<byte> bytes)
@@ -90,28 +204,18 @@ public sealed class AuthFileParser
             }
 
             var tokens = GetObject(root, "tokens");
-            var email = GetString(root, "email")
-                ?? (tokens.HasValue ? GetString(tokens.Value, "email") : null);
             var plan = GetString(root, "plan_type") ?? GetString(root, "planType");
 
             if (tokens.HasValue)
             {
-                var idToken = GetString(tokens.Value, "id_token");
-                if (TryReadJwtPayload(idToken, out var idPayload))
-                {
-                    email ??= GetString(idPayload, "email");
+                if (TryReadJwtPayload(GetString(tokens.Value, "id_token"), out var idPayload))
                     plan ??= GetPlanFromClaims(idPayload);
-                }
 
-                var accessToken = GetString(tokens.Value, "access_token");
-                if (TryReadJwtPayload(accessToken, out var accessPayload))
-                {
-                    email ??= GetNestedString(accessPayload, "https://api.openai.com/profile", "email");
+                if (TryReadJwtPayload(GetString(tokens.Value, "access_token"), out var accessPayload))
                     plan ??= GetPlanFromClaims(accessPayload);
-                }
             }
 
-            email ??= GetNestedString(root, "account", "email");
+            var email = ExtractEmail(root, tokens);
             if (string.IsNullOrWhiteSpace(email))
                 return new(AuthParseKind.Unrecognized, null, plan, "未能从认证文件识别 ChatGPT 邮箱。");
 

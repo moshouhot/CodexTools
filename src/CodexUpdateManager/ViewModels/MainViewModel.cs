@@ -13,7 +13,8 @@ public partial class MainViewModel(
     IUpdateInstallLauncher installLauncher,
     InstallConfirmationService confirmationService,
     UpdateDiagnosticLog? diagnosticLog = null,
-    ICodexProcessProvider? processProvider = null) : ObservableObject
+    ICodexProcessProvider? processProvider = null,
+    IT3CodexSessionResetter? t3Resetter = null) : ObservableObject
 {
     private readonly UpdateDiagnosticLog log = diagnosticLog ?? new();
     private readonly ICodexProcessProvider processes = processProvider ?? new CodexProcessProvider();
@@ -146,9 +147,23 @@ public partial class MainViewModel(
             log.Write(id, "runtime-check", "当前包目录进程状态=" + runtime);
             if (runtime == CodexRuntimeState.Indeterminate) throw new InvalidOperationException("无法核实 Codex 进程路径，未关闭程序或执行更新。请以管理员权限打开工具箱后重试。");
             var running = runtime == CodexRuntimeState.Running;
-            if (running && !confirmationService.Confirm(CurrentVersion, TargetVersion, CurrentAppVersion, TargetAppVersion))
+            var staleT3Count = 0;
+            if (t3Resetter is not null)
             {
-                LastInstallMessage = "已取消更新，未请求管理员权限，未关闭 Codex。";
+                try
+                {
+                    staleT3Count = await t3Resetter.CountStaleSessionsAsync();
+                    log.Write(id, "t3-preflight", $"stale_count={staleT3Count}");
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) { log.Write(id, "t3-preflight-warning", ex.Message); }
+            }
+            if ((running || staleT3Count > 0) &&
+                !confirmationService.Confirm(CurrentVersion, TargetVersion, CurrentAppVersion, TargetAppVersion, running, staleT3Count))
+            {
+                LastInstallMessage = running
+                    ? "已取消更新，未请求管理员权限，未关闭 Codex。"
+                    : "已取消更新，未请求管理员权限，未重置 T3 Code 会话。";
                 log.Write(id, "cancelled", LastInstallMessage); return;
             }
             void Progress(string title) { StatusTitle = title; StatusDescription = "更新会校验目标程序包、关闭 Codex 并验证安装结果。"; }
@@ -171,10 +186,41 @@ public partial class MainViewModel(
                 !string.Equals(readback.Current.Architecture, check.Current.Architecture, StringComparison.OrdinalIgnoreCase) ||
                 readback.Current.SignatureKind != "Store")
                 throw new InvalidOperationException($"安装进程报告成功，但实际包状态或身份未通过校验（状态：{readback.Current.Status}），请重新检查。");
+            T3SessionResetOutcome? t3Outcome = null;
+            if (t3Resetter is not null && staleT3Count > 0)
+            {
+                try
+                {
+                    t3Outcome = await t3Resetter.ResetStaleSessionsAsync();
+                    if (t3Outcome.Success)
+                    {
+                        log.Write(id, t3Outcome.ResetCount > 0 ? "t3-reset" : "t3-skip",
+                            t3Outcome.ResetCount > 0
+                                ? $"reset_count={t3Outcome.ResetCount}; killed_pids={string.Join(',', t3Outcome.TerminatedPids)}"
+                                : $"reason={t3Outcome.SkipReason ?? "none"}");
+                    }
+                    else
+                    {
+                        log.Write(id, "t3-reset-warning",
+                            $"reset_count={t3Outcome.ResetCount}; killed_pids={string.Join(',', t3Outcome.TerminatedPids)}; warning={t3Outcome.Warning}");
+                    }
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex)
+                {
+                    t3Outcome = new(false, 0, [], Warning: ex.Message);
+                    log.Write(id, "t3-reset-warning", ex.Message);
+                }
+            }
             StatusTitle = result.RelaunchWarning is null ? "Codex 更新成功" : "Codex 已更新，请手动打开";
-            StatusDescription = LastInstallMessage = result.RelaunchWarning is not null
+            var installMessage = result.RelaunchWarning is not null
                 ? "已读回实际安装版本，但重新打开失败：" + result.RelaunchWarning
                 : AutoRelaunch ? "已读回实际安装版本，并请求重新打开 Codex。" : "已读回实际安装版本。";
+            if (t3Outcome is { Success: true, ResetCount: > 0 })
+                installMessage += " 同时已重置 T3 Code 的 Codex 后台会话。";
+            else if (t3Outcome is { Success: false })
+                installMessage += " 但重置 T3 Code 的 Codex 后台会话未完成：" + (t3Outcome.Warning ?? "请检查相关进程。");
+            StatusDescription = LastInstallMessage = installMessage;
             log.Write(id, "verified", $"installed={CurrentVersion}; app={CurrentAppVersion}; state={readback.Current.Status}");
             if (result.RelaunchWarning is not null) log.Write(id, "relaunch-warning", result.RelaunchWarning);
         }

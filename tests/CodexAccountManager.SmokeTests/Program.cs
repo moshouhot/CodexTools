@@ -50,6 +50,7 @@ static string ChatGptAuth(string email, string plan)
     });
 }
 
+await QuotaEstimateTests.RunAsync();
 var parser = new AuthFileParser();
 var authJson = ChatGptAuth(" Test@Example.com ", "plus");
 var parsed = parser.ParseBytes(Encoding.UTF8.GetBytes(authJson));

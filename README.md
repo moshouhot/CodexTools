@@ -16,6 +16,15 @@
 - 更新结果保留在“上次更新”中；“查看更新日志”打开本次操作的阶段日志，默认目录 `%LOCALAPPDATA%\CodexUpdateManager\logs`。版本来源、权限说明与验证边界见 [更新诊断](docs/update-diagnostics.md)。
 - `--tray` 静默启动。开机自启由统一入口管理，原三个启动项不会被自动删除。
 
+## 5 小时和一周满额预估
+
+账号卡片的 `$…/5h` 和 `$…/1w` 分别表示两个窗口从满额用到耗尽，相当于多少美元的 API 用量。悬停或打开「用量详情」可看剩余等值、样本数、最近校准时间和价格来源。两项不能相加，5 小时剩余等值受周剩余限制。金额不参与切号、用券或告警。
+
+- 深色半粗体为本机校准，浅色为同套餐账号的实测中位数；`--` 表示尚无可靠样本。每个窗口独立计算。以可计价区间的费用除以额度下降比例，至少下降 5 个百分点且消耗达到 $0.20 才计入；按下降幅度加权，取近 28 天内最多 12 个周期。
+- 后台增量读取用户目录下 `.codex/sessions` 和 `.codex/archived_sessions` 中的 Codex Desktop、T3 Code 等会话。需创建者账号和用户标识同时匹配，且逐笔套餐和周重置时间与工具箱记录一致。切换账号后续用旧会话、其他设备消耗、日志缺失、额度取整和模型组合变化都会影响估值。首次使用可能需要刷新额度并积累样本。
+- 每次刷新优先使用 24 小时内的本地价目表（包括 `.t3/userdata/usage-model-rates.json`）。过期后后台下载 [LiteLLM 公共价目表](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)，仅请求固定公共文件，不上传账号或会话。失败时沿用有效缓存或[内置参考价](https://developers.openai.com/api/docs/pricing)，缺价区间暂不计入，价格补齐后按最新价格重算保留的用量。新模型需匹配 OpenAI 模型名和支持的计价字段。
+- `%LOCALAPPDATA%\CodexAccountManager` 下的 `quota-estimates.json` 保存账号匹配标识、窗口、模型、Token 计数及读取位置，不保存对话和凭据；`usage-model-rates.json` 保存价目表。估算使用普通输入、缓存输入、缓存写入（按短期写入折算）和输出，按记录中的速度档位计价，未标明时按标准档。金额是 API 等值，不代表实际账单或订阅余额。
+
 ## Telegram 数据与接入
 
 新通知目录默认 `%LOCALAPPDATA%\CodexTools\telegram`。设置页可选择原通知项目的 `.state` 目录，继续使用原绑定、去重记录和同一 Windows 用户的 DPAPI 凭据。选择目录不移动文件、不安装 Hook。
@@ -37,7 +46,9 @@ pwsh -NoProfile -File tools/publish.ps1
 pwsh -NoProfile -File tools/verify-published.ps1
 ```
 
-`publish.ps1` 在项目根目录生成单一自包含可执行文件 `CodexTools.exe`（先发布到暂存目录再复制，因为 WPF 标记编译不能直接输出到项目根）。`verify-published.ps1` 在仅含 System32 的 PATH 下验证该 exe 的 GUI smoke 与 CLI 预览，并校验 SHA256。
+`publish.ps1` 默认将桌面项目和 Windows 清单的补丁版本号同步加一，生成自包含单文件 `CodexTools.exe`，替换根目录旧版并将旧文件备份到 `artifacts/release-backup-时间戳`。同版本重打包用 `-KeepVersion`。普通构建、离线验证和用 `-Output` 指定非根目录的候选发布不递增版本号。
+
+`verify-published.ps1` 在仅含 System32 的 PATH 下验证该 exe 的 GUI smoke 与 CLI 预览，并校验 SHA256。
 
 `verify.ps1` 清除进程内真实服务测试开关，使用合成账号、伪造 HTTP、临时 SQLite 和隔离状态；不会使用真实重置券、发 Telegram 消息、安装 Codex 更新或改全局启动项。GUI smoke 会短暂创建测试窗口、渲染 100% / 150% 图片。
 
